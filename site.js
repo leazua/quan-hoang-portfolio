@@ -74,6 +74,104 @@ repeatAcross(band,50)
 repeatAcross(logoWindow,38)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let animate=!reduced.matches, visible=true
+
+// Measure the rendered letters, including kerning. The text itself never changes.
+function typeHeading(heading){
+  const lines=heading.querySelectorAll('.type-text')
+  const end=lines[lines.length-1].getBoundingClientRect()
+  const prefix=document.createRange()
+  const frames=[]
+  for(const [index,line] of lines.entries()){
+    const box=line.getBoundingClientRect()
+    if(!box.width || box.height>parseFloat(getComputedStyle(line).lineHeight)*1.5)return
+    // Position the cursor relative to its resting place, even if both lines fit side by side.
+    function step(x){
+      const clip='inset(-.2em '+Math.max(0,box.right-x)+'px -.25em 0)'
+      frames.push({
+        '--type-clip':index===0?clip:'none',
+        '--type-next-clip':index===0?'inset(0 100% 0 0)':clip,
+        '--type-left':(x-end.right)+'px',
+        '--type-top':(box.top-end.top)+'px',
+        easing:'steps(1, end)'
+      })
+    }
+    step(box.left)
+    // Include styled words and punctuation without breaking their gradient.
+    const walker=document.createTreeWalker(line,NodeFilter.SHOW_TEXT)
+    for(let text=walker.nextNode();text;text=walker.nextNode()){
+      prefix.setStart(text,0)
+      for(let n=1;n<=text.length;n++){
+        prefix.setEnd(text,n)
+        step(prefix.getBoundingClientRect().right)
+      }
+    }
+  }
+  const duration=lines.length>1?1600:Math.min(1050,(frames.length-1)*94)
+  heading.animate(frames,{
+    id:'heading-entry',duration,delay:90,fill:'backwards'
+  })
+}
+
+function setupEntrances(){
+  if(reduced.matches || !window.IntersectionObserver || !Element.prototype.animate)return ()=>{}
+  // Let some of a card enter the viewport before its movement starts.
+  const threshold=.16
+  const nextStart=new WeakMap()
+  function reveal(element){
+    observer.unobserve(element)
+    element.classList.remove('awaiting','entering')
+    element.style.removeProperty('--entry-delay')
+  }
+  const observer=new IntersectionObserver(entries=>{
+    for(const {target,time,isIntersecting,intersectionRatio,boundingClientRect,rootBounds} of entries){
+      if(!isIntersecting || !target.classList.contains('awaiting'))continue
+      const heading=target.querySelector('.type-text')
+      if(!heading && intersectionRatio<threshold && boundingClientRect.height*threshold<rootBounds?.height)continue
+      reveal(target)
+      if(!animate || target.matches(':focus-within'))continue
+      if(heading){
+        typeHeading(target)
+        continue
+      }
+      // Keep the stagger across adjacent frames of a quick swipe, local to each group.
+      const parent=target.parentElement
+      const gap=parent.matches('.gallery,.cert-show,.certs ol')?70:105
+      const delay=Math.min(420,Math.max(0,(nextStart.get(parent) || 0)-time))
+      nextStart.set(parent,time+delay+gap)
+      target.style.setProperty('--entry-delay',delay+'ms')
+      target.classList.add('entering')
+    }
+  },{threshold:[0,threshold]})
+  const targets=[
+    '.band','.project','#affiliations-title','.logo-window',
+    'main .section h2','.about figure','.about p','.about .under',
+    '.section-title > a','.school','.study-title','main details',
+    '.gallery > button','.milestones p','.cert-show > button','.certs li',
+    '.quotes','.quote-controls','.contact > *','#contact .end'
+  ]
+  for(const element of document.querySelectorAll(targets.join(','))){
+    element.classList.add('awaiting')
+    observer.observe(element)
+  }
+  document.addEventListener('focusin',event=>{
+    const item=event.target.closest('.awaiting,.entering')
+    if(item)reveal(item)
+  })
+  document.addEventListener('animationend',event=>{
+    if(event.animationName==='rise-in' && event.target.classList.contains('entering'))reveal(event.target)
+  })
+  function finish(){
+    observer.disconnect()
+    document.querySelectorAll('.awaiting,.entering').forEach(reveal)
+    for(const effect of document.getAnimations()){
+      if(effect.id==='heading-entry' || ['arrive','portrait-in'].includes(effect.animationName))effect.finish()
+    }
+  }
+  window.addEventListener('beforeprint',finish,{once:true})
+  return finish
+}
+const finishEntrances=setupEntrances()
+
 function setupCursorTrail(canvas){
   const ctx=canvas.getContext('2d')
   if(!ctx)return ()=>{}
@@ -338,7 +436,10 @@ function setupWater(canvas){
 const setWaterMotion=setupWater(texture)
 function updateMotion(){
   const label=animate?'Pause animations':'Play animations'
-  if(!animate)clearCursorTrail()
+  if(!animate){
+    clearCursorTrail()
+    finishEntrances()
+  }
   setInkMotion(animate)
   band.classList.toggle('paused',!animate)
   logoWindow.classList.toggle('paused',!animate)
