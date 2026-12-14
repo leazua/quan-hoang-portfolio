@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 :root{
  /* Q mark palette. Text on dark panels uses the brighter end of the arc. */
- --accent:#168fff;--blue-deep:#1041cc;--blue:#0b64f4;--blue-mid:#0c7dff;--blue-bright:#0ba1ff;
+ --accent:#2b99ff;--blue-deep:#1d50d8;--blue:#156ff5;--blue-mid:#1a89ff;--blue-bright:#1ba8ff;
  --blue-shift:linear-gradient(to top right,var(--blue-deep),var(--blue),var(--blue-bright));
  --blue-type:linear-gradient(70deg,var(--blue),var(--blue-mid) 52%,var(--blue-bright));
  --surface:#080808;--text:#f6f6f3;--copy:#bdbdbd;--muted:#aaa;--rule:#313131;
@@ -295,7 +295,7 @@ h2{font-size:clamp(36px,6vw,72px);font-weight:500;letter-spacing:-.05em;line-hei
 .section.light{
  color-scheme:light;
  --surface:#D8D8D8;--text:#101010;--copy:#343434;--muted:#555653;
- --rule:#b1b1b1;--accent:#064cdb;
+ --rule:#b1b1b1;--accent:#0b51dd;
 }
 .about,.certs{display:grid;grid-template-columns:4fr 5fr;gap:min(7vw,96px);align-items:start}
 .about img{width:100%;aspect-ratio:.87;object-fit:cover}
