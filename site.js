@@ -122,7 +122,7 @@ function setupCursorTrail(canvas){
     else canvas.hidden=true
   }
   function enabled(e){
-    return animate && !e.target.closest?.('dialog, #contact') &&
+    return animate && !e.target.closest?.('dialog') &&
       (!e.pointerType || e.pointerType==='mouse') && !e.sourceCapabilities?.firesTouchEvents
   }
   window.addEventListener('pointermove',e=>{
@@ -134,7 +134,7 @@ function setupCursorTrail(canvas){
     if(points.length>1)schedule()
   },{passive:true})
   window.addEventListener('pointerdown',e=>{
-    if(e.button!==0 || !enabled(e))return
+    if(e.button!==0 || !enabled(e) || e.target.closest?.('#contact'))return
     ripples.push({x:e.clientX,y:e.clientY,time:performance.now()})
     schedule()
   },{passive:true})

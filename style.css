@@ -225,7 +225,8 @@ table{border-collapse:collapse;margin:26px 0;width:100%;font-variant-numeric:tab
 footer.section{
  --pad:max(4vw,(100% - 1400px)/2);
  position:relative;isolation:isolate;overflow:clip;
- display:flex;flex-direction:column;min-height:76svh;padding-block:0;
+ /* Keep the quote controls and their focus outline visible on short screens. */
+ display:flex;flex-direction:column;min-height:min(82svh,100svh - 68px);padding-block:0;
  background:var(--surface)
 }
 .ink-paper,.ink-current,#contact::after{
