@@ -223,12 +223,20 @@ table{border-collapse:collapse;margin:26px 0;width:100%;font-variant-numeric:tab
 }
 .under .icon{color:var(--accent);width:.72em}
 footer.section{
+ position:relative;isolation:isolate;overflow:clip;
  display:flex;flex-direction:column;min-height:100svh;padding-block:0;
  background:
   radial-gradient(ellipse 56% 49% at 23% 44%,#004bba40,transparent),
   radial-gradient(ellipse 49% 43% at 78% 58%,#005dc326,transparent),
   var(--surface)
 }
+#contact .contact-light{
+ position:absolute;top:0;left:0;z-index:-1;pointer-events:none;
+ width:clamp(420px,60vw,880px);aspect-ratio:1.42;
+ background:radial-gradient(ellipse closest-side,#469fff38,#106cff1c 44%,#0965ff00 95%);
+ opacity:0;transition:opacity .48s ease;
+}
+#contact .contact-light.lit{opacity:1;transition-duration:.22s}
 .contact{
  display:flex;flex:1 0 auto;flex-direction:column;align-items:center;justify-content:center;text-align:center;
  padding-block:clamp(68px,11svh,132px) clamp(64px,10svh,112px)

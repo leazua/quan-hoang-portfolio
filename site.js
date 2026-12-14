@@ -145,6 +145,57 @@ function setupCursorTrail(canvas){
   return clear
 }
 const clearCursorTrail=setupCursorTrail($('#cursor-trail'))
+function setupContactLight(footer){
+  const light=document.createElement('div')
+  light.className='contact-light'
+  light.setAttribute('aria-hidden','true')
+  footer.prepend(light)
+  const hover=matchMedia('(any-hover:hover) and (any-pointer:fine) and (forced-colors:none)')
+  let x,y,targetX,targetY,last=0,frame=0,active=false
+  function hide(){
+    active=false
+    light.classList.remove('lit')
+    cancelAnimationFrame(frame)
+    frame=0
+    window.removeEventListener('scroll',schedule)
+  }
+  function draw(now){
+    frame=0
+    const rect=footer.getBoundingClientRect()
+    if(targetY<rect.top || targetY>=rect.bottom)return hide()
+    // Ease in viewport coordinates so scrolling doesn't displace the light.
+    const step=1-Math.exp(-Math.min(now-last,40)/85)
+    last=now
+    x+=(targetX-x)*step
+    y+=(targetY-y)*step
+    light.style.transform=`translate3d(${x-rect.left}px,${y-rect.top}px,0) translate(-50%,-50%)`
+    light.classList.add('lit')
+    if(Math.hypot(targetX-x,targetY-y)>.4)schedule()
+  }
+  function schedule(){
+    if(!frame)frame=requestAnimationFrame(draw)
+  }
+  function move(e){
+    if(!animate || reduced.matches || !hover.matches || e.pointerType!=='mouse')return
+    targetX=e.clientX
+    targetY=e.clientY
+    if(!active){
+      active=true
+      x=targetX
+      y=targetY
+      window.addEventListener('scroll',schedule,{passive:true})
+    }
+    schedule()
+  }
+  footer.addEventListener('pointerenter',move)
+  footer.addEventListener('pointermove',move,{passive:true})
+  footer.addEventListener('pointerleave',hide)
+  footer.addEventListener('pointercancel',hide)
+  hover.addEventListener('change',hide)
+  window.addEventListener('blur',hide)
+  return hide
+}
+const clearContactLight=setupContactLight($('#contact'))
 function setupQuotes(){
   const rail=$('.quotes'), controls=$('.quote-controls'), toggle=$('.quote-motion')
   const quotes=[...rail.children], count=quotes.length
@@ -326,6 +377,7 @@ const setWaterMotion=setupWater(texture)
 function updateMotion(){
   const label=animate?'Pause animations':'Play animations'
   if(!animate)clearCursorTrail()
+  if(!animate || document.hidden)clearContactLight()
   band.classList.toggle('paused',!animate)
   motion.title=label
   motion.setAttribute('aria-label',label)
