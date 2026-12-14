@@ -91,15 +91,51 @@ h1 .type-caret{
 /* Keep the hero and marquee full width, but cap the content below. */
 main,footer{--pad:max(5vw,(100% - var(--content-width))/2)}
 h2{font-size:clamp(36px,6vw,72px);font-weight:500;letter-spacing:-.05em;line-height:1.08}
-#work{padding-block:min(8vw,60px) var(--section-space);background:var(--surface)}
+#work{padding-top:min(8vw,60px);background:var(--surface)}
 .band{overflow:hidden;margin-bottom:40px}
-/* Wait for fitWorkTitle to set both values. WebKit can cache a zero-distance first lap. */
+/* Wait for repeatAcross to set both values. WebKit can cache a zero-distance first lap. */
 .band h2{display:flex;width:max-content;white-space:nowrap;line-height:1;letter-spacing:-.06em;font-size:clamp(min(10.5vw,60px),8vw,96px);animation:work-scroll var(--lap) linear infinite}
 .band span{display:flex;flex:none;align-items:center;gap:.25em;padding-inline:.125em}
 .band svg{flex:none;width:.82em;height:auto}
 .band.paused h2{animation-play-state:paused}
 @media(min-width:1440px){.band{margin-bottom:64px}}
 @keyframes work-scroll{to{transform:translateX(var(--shift))}}
+.affiliations{padding-block:clamp(72px,8vw,128px) clamp(64px,7vw,112px)}
+#affiliations-title{
+ display:flex;align-items:center;justify-content:center;gap:clamp(16px,1.6vw,28px);
+ margin:0 var(--pad) clamp(36px,3.8vw,60px);text-align:center;text-wrap:balance;
+ font-size:clamp(26px,2.65vw,38px);letter-spacing:-.05em;line-height:1.08;color:var(--text)
+}
+@media(min-width:600px){
+ #affiliations-title::before,#affiliations-title::after{
+  content:"";width:clamp(44px,6vw,100px);height:1px;
+  background:linear-gradient(90deg,transparent,#ffffff45)
+ }
+ #affiliations-title::after{transform:scaleX(-1)}
+}
+.logo-window{
+ --edge:clamp(22px,4.5vw,96px);overflow:hidden;
+ mask-image:linear-gradient(90deg,transparent,#000 var(--edge),#000 calc(100% - var(--edge)),transparent)
+}
+.logo-track{display:flex;width:max-content;animation:work-scroll var(--lap) steps(var(--pixels)) infinite}
+.logo-track ul{
+ --space:clamp(54px,7.4vw,144px);display:flex;flex:none;align-items:center;gap:var(--space);
+ padding:0 calc(var(--space)/2);margin:0;list-style:none;font-size:clamp(13px,1.2vw,17px);
+ background:var(--surface)
+}
+.logo-track li{flex:none;height:4.2em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.logo-track .logo{flex:none;height:auto;max-width:none;opacity:.9;filter:brightness(0) invert(1)}
+/* Preserve the counters and white cutouts in logos with coloured backgrounds. */
+.logo-track .negative{filter:grayscale(1) invert(1) brightness(1.85);mix-blend-mode:screen}
+.logo-track .positive{filter:grayscale(1) contrast(2.5);mix-blend-mode:screen}
+/* Keep the main marks visible without the small print below them. */
+.logo-track :is(.gradion,.sea,.innoex,.bssc){object-fit:cover;object-position:top}
+.logo-track .gradion{aspect-ratio:7}
+.logo-track .sea{aspect-ratio:1445/1880;filter:grayscale(1) invert(1) brightness(1.22)}
+.logo-track .innoex{aspect-ratio:4.6;object-position:center 35%}
+.logo-track .bssc{aspect-ratio:4;object-position:center 35%;filter:grayscale(1) invert(1) brightness(2.9)}
+.logo-window.paused .logo-track{animation-play-state:paused}
+@media(hover:hover){.logo-window:hover .logo-track{animation-play-state:paused}}
 .stack{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:clamp(32px,4vw,60px);padding:0 var(--pad)}
 @media(max-width:800px){.stack{gap:22px}}
 /* Size the cards as a group so neither the source photos nor the copy change individual heights. */
@@ -524,5 +560,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
 @media(prefers-reduced-motion:reduce){
  :root{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}
  .band h2{margin-inline:auto}.band span[aria-hidden]{display:none}
+ .logo-window{overflow-x:auto;scrollbar-width:thin;mask-image:none}
+ .logo-track ul[aria-hidden]{display:none}
 }
 

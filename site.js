@@ -41,25 +41,37 @@ document.addEventListener('focusin',e=>{
 })
 mobileLayout.addEventListener('change',()=>setMenu(false))
 document.addEventListener('keydown',e=>{if(e.key==='Escape' && nav.classList.contains('open')){setMenu(false);menu.focus()}})
-const band=$('.band'), track=$('#work-title'), unit=track.firstElementChild
-function fitWorkTitle(){
-  const width=unit.getBoundingClientRect().width
-  if(!width)return
-  // Leave one extra repeat beyond the viewport for a seamless 50 px/s loop.
-  const count=1+Math.ceil(band.clientWidth/width)
-  while(track.childElementCount<count){
-    const copy=unit.cloneNode(true)
-    copy.setAttribute('aria-hidden','true')
-    track.append(copy)
+const band=$('.band'), logoWindow=$('.logo-window')
+function repeatAcross(viewport,pixelsPerSecond){
+  const track=viewport.firstElementChild,unit=track.firstElementChild
+  function fit(){
+    const width=unit.getBoundingClientRect().width
+    if(!width)return
+    // One extra unit keeps the loop covered even on very wide displays.
+    const count=1+Math.ceil(viewport.clientWidth/width)
+    while(track.childElementCount<count){
+      const copy=unit.cloneNode(true)
+      copy.setAttribute('aria-hidden','true')
+      track.append(copy)
+    }
+    while(track.childElementCount>count)track.lastElementChild.remove()
+    let shift=width
+    if(viewport===logoWindow){
+      // Move small lettering by whole device pixels to keep its edges crisp.
+      const pixels=Math.round(width*devicePixelRatio)
+      track.style.setProperty('--pixels',pixels)
+      shift=pixels/devicePixelRatio
+    }
+    track.style.setProperty('--shift',-shift+'px')
+    track.style.setProperty('--lap',width/pixelsPerSecond+'s')
   }
-  while(track.childElementCount>count)track.lastElementChild.remove()
-  track.style.setProperty('--shift',-width+'px')
-  track.style.setProperty('--lap',width/50+'s')
+  const size=new ResizeObserver(fit)
+  size.observe(viewport)
+  size.observe(unit)
+  fit()
 }
-const bandSize=new ResizeObserver(fitWorkTitle)
-bandSize.observe(band)
-bandSize.observe(unit)
-fitWorkTitle()
+repeatAcross(band,50)
+repeatAcross(logoWindow,38)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let animate=!reduced.matches, visible=true
 function setupCursorTrail(canvas){
@@ -329,6 +341,7 @@ function updateMotion(){
   if(!animate)clearCursorTrail()
   setInkMotion(animate)
   band.classList.toggle('paused',!animate)
+  logoWindow.classList.toggle('paused',!animate)
   motion.title=label
   motion.setAttribute('aria-label',label)
   motion.classList.toggle('paused',!animate)

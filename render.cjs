@@ -8,7 +8,7 @@ if (webBuild) fs.mkdirSync(path.join(dist, 'media'), {recursive:true})
 const read = name => fs.readFileSync(path.join(__dirname,name),'utf8')
 const web = name => {
   const file = path.join(__dirname,'media',name)
-  const type = {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.webm':'video/webm','.woff2':'font/woff2'}[path.extname(name)]
+  const type = {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.webm':'video/webm','.woff2':'font/woff2','.svg':'image/svg+xml'}[path.extname(name)]
   if (!type) throw Error('Unsupported media')
   const input = fs.readFileSync(file)
   const bytes = type === 'video/webm' ? require('./video.cjs')(input) : input
@@ -81,6 +81,25 @@ const detail = projects.map((p,i)=>[
   '<button class="next" data-open="'+projects[(i+1)%projects.length].slug+'">Next project <span>'+projects[(i+1)%projects.length].name+' '+arrow+'</span></button>',
   '</article></template>'
 ].join('')).join('\n')
+// Widths in em balance the different wordmarks. The last field accounts for whitespace in the source artwork.
+const logos = [
+  ['Gradion','logo-gradion.png',8.75,'gradion'],
+  ['Manulife','logo-manulife.svg',9.35],
+  ['RMIT University','logo-rmit.svg',6.5],
+  ['Dibee','logo-dibee.png',6.3,'negative',105],
+  ['Sea','logo-sea.svg',2.7,'sea'],
+  ['OpenAI','logo-openai.svg',6.7],
+  ['MoMo','logo-momo.svg',2.55,'positive',134],
+  ['VNPT AI','logo-vnpt.png',7.5],
+  ['VinUniversity','logo-vinuni.png',5.7,'negative',155],
+  ['University of Economics Ho Chi Minh City','logo-ueh.png',4.35],
+  ['Kühne Logistics University','logo-klu.svg',8.25,'negative'],
+  ['InnoEx','logo-innoex.png',8.4,'negative innoex',117],
+  ['For Green Future Foundation','logo-green-future.png',4.3,'',232],
+  ['Business Startup Support Centre','logo-bssc.png',7.55,'negative bssc',120]
+].map(([name,file,width,classes='',scale=100])=>
+  '<li style="width:'+width+'em"><img class="logo '+classes+'" src="'+web(file)+'" alt="'+name+'" style="width:'+scale+'%" decoding="async"></li>'
+).join('')
 const certs = [
   ['Breaking into Product Management','Breaking into Product Management · Batch 16','2026','bpm.webp','Product'],
   ['PMP® Certification Training Course','Atoha Institute · 24 contact hours','2026','atoha.webp','PMP training'],
@@ -101,7 +120,7 @@ const badges=certs.map(([name,issuer,date,file])=>{
 const mark = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(__dirname,'media','quan-mark.svg')).toString('base64')
 const figtreeLicense=read('media/figtree-OFL.txt').trim()
 const js=read('ink.js')+'\n'+read('site.js')
-const data={mark,works,detail,thumbnails,badges,arrow,closeIcon,profile,figtreeLicense,css:read('style.css'),js}
+const data={mark,works,logos,detail,thumbnails,badges,arrow,closeIcon,profile,figtreeLicense,css:read('style.css'),js}
 const output=read('layout.html').replace(/\{\{([\w.-]+)\}\}/g,(_,key)=> data[key] ?? web(key))
 
 if (webBuild) {
