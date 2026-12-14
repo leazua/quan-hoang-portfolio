@@ -82,8 +82,14 @@ function repeatAcross(viewport,pixelsPerSecond){
 }
 beforeVisible(band,()=>repeatAcross(band,50))
 beforeVisible(logoWindow,()=>repeatAcross(logoWindow,38))
+// Stop both repeating tracks beyond the screen. Leave their phase intact.
+const nearby=new IntersectionObserver(entries=>{
+  for(const entry of entries)entry.target.classList.toggle('away',!entry.isIntersecting)
+},{rootMargin:'100px 0px'})
+nearby.observe(band)
+nearby.observe(logoWindow)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-let animate=!reduced.matches, visible=true
+let animate=!reduced.matches, visible=true, dialogOpen=false
 
 // Measure the rendered letters, including kerning. The text itself never changes.
 function typeHeading(heading){
@@ -311,6 +317,7 @@ function setupQuotes(){
   }
   function tick(now){
     frame=0
+    if(last && now-last<8){frame=requestAnimationFrame(tick);return}
     const elapsed=last?Math.min(now-last,64):0
     last=now
     if(move){
@@ -330,7 +337,7 @@ function setupQuotes(){
     last=0
     toggle.classList.toggle('paused',!playing)
     toggle.setAttribute('aria-label',playing?'Pause quotes':'Play quotes')
-    if(inView&&(playing||move))frame=requestAnimationFrame(tick)
+    if(inView&&!dialogOpen&&!document.hidden&&(playing||move))frame=requestAnimationFrame(tick)
   }
   function go(index){
     const delta=wrap(index-position+count/2)-count/2
@@ -359,6 +366,8 @@ function setupQuotes(){
     start=null
   },{passive:true})
   new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;sync()}).observe(rail)
+  document.addEventListener('visibilitychange',sync)
+  document.addEventListener('portfolio-dialog',sync)
   draw()
   sync()
   return on=>{playing=on;move=null;position=active;draw();sync()}
@@ -367,17 +376,38 @@ const setQuoteMotion=setupQuotes()
 // Keep the still visible until the inline video actually advances on iOS.
 const water=texture.querySelector('video')
 let waterActive=false
-water.addEventListener('timeupdate',function reveal(){
+const tallScreen=matchMedia('(max-aspect-ratio: 17/20)')
+// The portrait stream contains exactly the centre columns visible via object-fit.
+// Only load one stream, and keep the same point in the loop on rotation.
+function selectWater(){
+  if(!water.dataset.wide)return
+  const next=tallScreen.matches && !water.dataset.failed?water.dataset.portrait:water.dataset.wide
+  if(water.getAttribute('src')===next)return
+  const position=water.currentTime
+  water.classList.remove('ready')
+  water.src=next
+  if(position>0)water.currentTime=position
+}
+tallScreen.addEventListener('change',()=>{if(waterActive)playWater()})
+function revealWater(){
   if(water.currentTime<=0 || water.readyState<2)return
   water.classList.add('ready')
-  water.removeEventListener('timeupdate',reveal)
+  water.removeEventListener('timeupdate',revealWater)
+}
+water.addEventListener('error',()=>{
+  water.classList.remove('ready')
+  if(water.dataset.portrait && water.getAttribute('src')===water.dataset.portrait){
+    water.dataset.failed='1'
+    if(waterActive)playWater()
+  }
 })
-water.addEventListener('error',()=>water.classList.remove('ready'))
 // WebKit can pause while seeking to the start of the next loop.
 water.addEventListener('seeked',()=>{
   if(waterActive && water.paused && water.currentTime<.15)playWater()
 })
 function playWater(){
+  selectWater()
+  if(!water.classList.contains('ready'))water.addEventListener('timeupdate',revealWater)
   water.play().catch(error=>{
     if(error.name==='NotAllowedError' && waterActive){
       document.addEventListener('click',playWater,{once:true})
@@ -452,16 +482,26 @@ function setupOpening(){
     if(!distance)return
     const progress=Math.min(1,Math.max(0,scrollY/distance))
     if(progress===previous)return
+    const previousProgress=previous
     previous=progress
+    // Only touch a property when its part of the scroll sequence changes.
+    function changes(start,end){
+      return previousProgress<0 || (Math.max(previousProgress,progress)>start &&
+                                  Math.min(previousProgress,progress)<end)
+    }
     function phase(start,end){
       const t=Math.min(1,Math.max(0,(progress-start)/(end-start)))
       return t*t*(3-2*t)
     }
     const circle=Math.min(1,progress/.36)
-    panel.style.setProperty('--radius',radius*circle*(1.35-.35*circle)+'px')
-    lines.forEach((line,i)=>line.style.setProperty('--line',phase(.23+i*.05,.38+i*.05)))
-    panel.style.setProperty('--lift',phase(.56,.86))
+    if(changes(0,.36))panel.style.setProperty('--radius',radius*circle*(1.35-.35*circle)+'px')
+    lines.forEach((line,i)=>{
+      const from=.23+i*.05,to=.38+i*.05
+      if(changes(from,to))line.style.setProperty('--line',phase(from,to))
+    })
+    if(changes(.56,.86))panel.style.setProperty('--lift',phase(.56,.86))
     columns.forEach((col,i)=>{
+      if(!changes(.64+i*.042,.84+i*.042))return
       const show=phase(.64+i*.042,.84+i*.042)
       col.style.setProperty('--show',show)
       counters[i](show>0,animate && !reduced.matches)
@@ -469,7 +509,7 @@ function setupOpening(){
     const covered=circle===1
     if(hero.inert!==covered){
       hero.inert=covered
-      setWaterMotion(animate && !covered && visible && !document.hidden)
+      setWaterMotion(animate && !covered && visible && !document.hidden && !dialogOpen)
     }
   }
   function measure(){
@@ -499,7 +539,7 @@ function setupOpening(){
     if(!distance)counters.forEach(count=>count(entry.isIntersecting,animate && !reduced.matches))
   },{threshold:.25}).observe(panel.querySelector('.metrics'))
   window.addEventListener('scroll',()=>{
-    if(distance && !pending)pending=requestAnimationFrame(draw)
+    if(distance && !pending && !(previous===1 && scrollY>=distance))pending=requestAnimationFrame(draw)
   },{passive:true})
   window.addEventListener('pageshow',measure)
   measure()
@@ -512,13 +552,14 @@ function updateMotion(){
     clearCursorTrail()
     finishEntrances()
   }
-  setInkMotion(animate)
-  band.classList.toggle('paused',!animate)
-  logoWindow.classList.toggle('paused',!animate)
+  const running=animate && !dialogOpen && !document.hidden
+  setInkMotion(running)
+  band.classList.toggle('paused',!running)
+  logoWindow.classList.toggle('paused',!running)
   motion.title=label
   motion.setAttribute('aria-label',label)
   motion.classList.toggle('paused',!animate)
-  setWaterMotion(animate && !texture.closest('header').inert && visible && !document.hidden)
+  setWaterMotion(running && !texture.closest('header').inert && visible)
 }
 function changeMotion(on){
   animate=on
@@ -585,7 +626,8 @@ for(const item of document.querySelectorAll('.gallery button, .cert-show button,
   const proof=$('#case-'+slug)?.content.querySelector('.proof img') || (slug==='vnpt'?$('.meetmate .scene'):null)
   if(proof)img.src=proof.hasAttribute('data-cover')?$('.project.'+slug+' .scene').src:proof.src
   const caption=item.closest('figure')?.querySelector('figcaption') || item.querySelector('small')
-  sources[slug]={src:img.src,alt:img.alt,caption:item.closest('.cert-show')?img.alt:caption.textContent}
+  const full=img.dataset.full || proof?.dataset.full || img.src
+  sources[slug]={src:full,thumb:img.src,alt:img.alt,caption:item.closest('.cert-show')?img.alt:caption.textContent}
 }
 function selectPart(btn){
   if(!btn || btn.getAttribute('aria-pressed')==='true')return
@@ -606,6 +648,15 @@ function showDialog(dialog){
   // Cancel any native anchor scroll before locking the page behind the dialog.
   window.scrollTo({top:window.scrollY,behavior:'instant'})
   dialog.showModal()
+  syncDialogs()
+}
+function syncDialogs(){
+  const open=viewer.open || box.open
+  if(open===dialogOpen)return
+  dialogOpen=open
+  if(open)clearCursorTrail()
+  updateMotion()
+  document.dispatchEvent(new Event('portfolio-dialog'))
 }
 // Deep links open the same dialog as the project cards. Only change the
 // address when the reader arrived on a case link, leaving the home page alone.
@@ -621,19 +672,23 @@ function markChapter(){
   if(!index || !viewer.open)return
   const bounds=index.getBoundingClientRect()
   const pinned=bounds.top<=content.getBoundingClientRect().top+1
-  viewer.classList.toggle('index-pinned',pinned)
-  if(!pinned)closeProject.style.setProperty('--intro-scroll',Math.max(0,content.scrollTop)+'px')
+  const top=content.scrollTop
   const edge=bounds.bottom+36
   let active=0
   content.querySelectorAll('.stage').forEach((section,i)=>{
     if(section.getBoundingClientRect().top<=edge)active=i
   })
+  viewer.classList.toggle('index-pinned',pinned)
+  if(!pinned)closeProject.style.setProperty('--intro-scroll',Math.max(0,top)+'px')
   index.querySelectorAll('button').forEach((button,i)=>{
     if(i===active && !button.hasAttribute('aria-current'))button.setAttribute('aria-current','location')
     if(i!==active && button.hasAttribute('aria-current'))button.removeAttribute('aria-current')
   })
 }
-content.addEventListener('scroll',markChapter,{passive:true})
+let chapterFrame=0
+content.addEventListener('scroll',()=>{
+  if(!chapterFrame)chapterFrame=requestAnimationFrame(()=>{chapterFrame=0;markChapter()})
+},{passive:true})
 window.addEventListener('resize',markChapter)
 function goToChapter(button){
   const stage=document.getElementById(button.getAttribute('aria-controls'))
@@ -650,7 +705,7 @@ function openCase(slug,autoplay){
   content.querySelector('video')?.pause()
   content.replaceChildren(template.content.cloneNode(true))
   const cover=content.querySelector('img[data-cover]')
-  if(cover)cover.src=sources[slug].src
+  if(cover)cover.src=sources[slug].thumb
   if(autoplay && content.querySelector('.recording')){
     content.querySelector('.byline').after(content.querySelector('.recording'))
     content.querySelector('.actions [data-watch]')?.remove()
@@ -701,11 +756,12 @@ document.addEventListener('click',event=>{
   else if(btn.dataset.photo)showPhoto(sources[btn.dataset.photo])
   else if(btn.dataset.evidence){
     const img=btn.querySelector('img') || btn.nextElementSibling.content.querySelector('img')
-    showPhoto({src:img.src,alt:img.alt,caption:img.alt})
+    showPhoto({src:img.dataset.full || img.src,alt:img.alt,caption:img.alt})
   }
   else if(btn.classList.contains('close'))btn.closest('dialog').close()
 })
 for(const el of [box,viewer]){
+  el.addEventListener('close',syncDialogs)
   el.addEventListener('click',event=>{
     if(event.target!==el)return
     const {top,left,right,bottom}=el.getBoundingClientRect()

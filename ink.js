@@ -243,7 +243,7 @@ function setupInk(footer){
     if(!w||!h||(w===width&&h===height))return
     width=w
     height=h
-    const scale=Math.min(devicePixelRatio,1.5,Math.sqrt(1350000/(w*h)))
+    const scale=Math.min(devicePixelRatio,1.5,Math.sqrt((w<720?440000:1200000)/(w*h)))
     const cw=Math.round(w*scale),ch=Math.round(h*scale)
     if(canvas.width!==cw)canvas.width=cw
     if(canvas.height!==ch)canvas.height=ch
@@ -252,7 +252,7 @@ function setupInk(footer){
     canvas.classList.add('ready')
   }
   function draw(now){
-    if(!last||now-last>=12.25){
+    if(!last||now-last>=15){
       const dt=last?Math.min(1/30,(now-last)/1000):0
       elapsed+=dt
       last=now

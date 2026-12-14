@@ -1,5 +1,6 @@
 const fs = require('node:fs')
 const path = require('node:path')
+const {createHash}=require('node:crypto')
 const projects = require('./projects.json')
 // Run directly for the static website, or import for a self-contained offline copy.
 const webBuild = require.main === module
@@ -17,18 +18,22 @@ const displayFiles = {
   'nguyen-quoc-hung.png':'nguyen-quoc-hung-800.webp',
   'midnight-ink.png':'midnight-ink-1774.webp'
 }
+const urls=new Map()
 const web = name => {
   if (webBuild && displayFiles[name]) name = displayFiles[name]
+  if (urls.has(name)) return urls.get(name)
   const file = path.join(__dirname,'media',name)
   const type = {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.webm':'video/webm','.mp4':'video/mp4','.woff2':'font/woff2','.svg':'image/svg+xml'}[path.extname(name)]
   if (!type) throw Error('Unsupported media')
   const input = fs.readFileSync(file)
   const bytes = type === 'video/webm' ? require('./video.cjs')(input) : input
+  let url
   if (webBuild) {
     fs.writeFileSync(path.join(dist, 'media', name), bytes)
-    return 'media/' + name
-  }
-  return 'data:' + type + ';base64,' + bytes.toString('base64')
+    url='media/'+name+'?v='+createHash('sha256').update(bytes).digest('hex').slice(0,12)
+  }else url='data:' + type + ';base64,' + bytes.toString('base64')
+  urls.set(name,url)
+  return url
 }
 const arrow = '<svg aria-hidden="true" class="icon"><use href="#arrow"/></svg>'
 const closeIcon = '<span aria-hidden="true">×</span><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
@@ -43,9 +48,20 @@ const cta = (p,inside=false) => {
     p.video && inside ? out(p.video,'Video','ghost') : ''
   ].join('')
 }
+const coverFile=p=>webBuild && ['estagent','sundew','greenflow'].includes(p.slug)
+  ? path.parse(p.cover).name+'-1440.webp' : p.cover
+// Display-sized previews keep high-resolution originals available on demand.
+function imageSource(display,original=display){
+  const full=display===original?'':' data-full="'+web(original)+'"'
+  return 'src="'+web(display)+'"'+full
+}
+function proofImage(p){
+  if(p.cover!==p.photo)return imageSource(p.photo)
+  return 'data-cover'+(coverFile(p)===p.photo?'':' data-full="'+web(p.photo)+'"')
+}
 const works = projects.map(p=>[
   '<article class="project '+p.slug+'" aria-labelledby="p-'+p.slug+'">',
-  '<img src="'+web(p.cover)+'" alt="'+(p.cover===p.photo?p.alt:p.coverAlt || '')+'" class="scene" loading="lazy">',
+  '<img loading="lazy" decoding="async" src="'+web(coverFile(p))+'" alt="'+(p.cover===p.photo?p.alt:p.coverAlt || '')+'" class="scene">',
   '<div class="project-info"><div class="micro role">Product Owner &nbsp; / &nbsp; '+p.when+'</div>',
   '<h3 id="p-'+p.slug+'">'+p.name+'</h3><p>'+p.one+'</p>',
   '<div class="actions">'+cta(p)+'<button data-open="'+p.slug+'" class="read">Case study '+arrow+'</button></div></div>',
@@ -62,7 +78,7 @@ const series = p => [
   '</div></section>'
 ].join('')
 const demo = p => p.parts ? series(p) :
-  '<figure class="recording"><video controls muted playsinline preload="metadata" aria-label="Estagent room tour, silent demo excerpt" src="'+web(p.recording)+'"></video>'+
+  '<figure class="recording"><video controls muted playsinline preload="none" aria-label="Estagent room tour, silent demo excerpt" poster="'+web('estagent-preview-800.webp')+'" src="'+web(p.recording)+'"></video>'+
   '<figcaption>30-second excerpt from our team demo. The viewer moves from a room panorama to the connected floor plan.</figcaption></figure>'
 const pairs = (type,items) => items ? '<dl class="'+type+'">'+items.map(([term,description])=>
   '<div><dt>'+term+'</dt><dd>'+description+'</dd></div>').join('')+'</dl>' : ''
@@ -91,7 +107,7 @@ const stage = (p,s,i) => [
   s.media==='evidence' ? '<button class="interview-source" data-evidence="'+p.slug+'" aria-haspopup="dialog">'+p.evidenceLabel+' '+arrow+'</button>'+
     '<template class="evidence"><img src="'+web(p.evidence)+'" alt="'+p.evidenceText+'"></template>' : '',
   '</div>',
-  s.media==='figure' ? '<figure><button data-evidence="'+p.slug+'" aria-haspopup="dialog" aria-label="Enlarge '+p.name+' image"><img src="'+web(p.figure)+'" alt="'+p.caption+'"></button>'+
+  s.media==='figure' ? '<figure><button data-evidence="'+p.slug+'" aria-haspopup="dialog" aria-label="Enlarge '+p.name+' image"><img decoding="async" '+imageSource(webBuild&&p.figure==='meetmate-live.png'?'meetmate-live-1152.webp':p.figure,p.figure)+' alt="'+p.caption+'"></button>'+
     '<figcaption>'+p.caption+' '+arrow+'</figcaption></figure>' : '',
   s.media==='demo' ? demo(p) : '',
   s.evaluation ? [
@@ -113,7 +129,7 @@ const detail = projects.map((p,i)=>[
   '<h3>'+p.title+'</h3><p class="lead">'+p.lead+'</p>',
   chapterIndex(p),
   ...p.sections.map((s,j)=>stage(p,s,j)),
-  '<button class="proof" data-photo="'+p.slug+'"><img '+(p.cover===p.photo?'data-cover':'src="'+web(p.photo)+'"')+' alt="'+p.alt+'"><span>'+p.award+' '+arrow+'</span></button>',
+  '<button class="proof" data-photo="'+p.slug+'"><img '+proofImage(p)+' alt="'+p.alt+'"><span>'+p.award+' '+arrow+'</span></button>',
   '<button class="next" data-open="'+projects[(i+1)%projects.length].slug+'">Next project <span>'+projects[(i+1)%projects.length].name+' '+arrow+'</span></button>',
   '</article></template>'
 ].join('')).join('\n')
@@ -148,7 +164,8 @@ const certs = [
 ]
 const certButton = (file,body) => '<button type="button" data-photo="'+path.parse(file).name+'" aria-haspopup="dialog">'+body+'</button>'
 const thumbnails = certs.filter(c=>c[3]).map(([name,issuer,date,file,label]) =>
-  certButton(file,'<img src="'+web(file)+'" loading="lazy" alt="'+name+' · '+issuer+' · '+date+'"><small>'+label+' '+arrow+'</small>')
+  certButton(file,'<img loading="lazy" decoding="async" '+imageSource(webBuild?path.parse(file).name+'-504.webp':file,file)+
+   ' alt="'+name+' · '+issuer+' · '+date+'"><small>'+label+' '+arrow+'</small>')
 ).join('\n')
 const badges=certs.map(([name,issuer,date,file])=>{
   const text='<span>'+name+(file?' '+arrow:'')+'<small>'+issuer+'</small></span>'
@@ -164,8 +181,10 @@ const gridLines=[
 ].join('')
 // Total across the CV, including projects outside Selected Work.
 const projectCount=10
-const preloadFont=webBuild ? '<link rel="preload" as="font" type="font/woff2" href="media/figtree-latin-400-normal.woff2" crossorigin>' : ''
-const data={mark,works,logos,detail,thumbnails,badges,arrow,closeIcon,profile,figtreeLicense,preloadFont,css:read('style.css'),js,
+const preloadFont=webBuild ? '<link rel="preload" as="font" type="font/woff2" href="'+web('figtree-latin-400-normal.woff2')+'" crossorigin>' : ''
+const cloud=read('cloud.js').replace('__CLOUD_FRAGMENT__',()=>JSON.stringify(read('cloud.frag')))
+const flow=webBuild ? 'data-wide="'+web('flow.mp4')+'" data-portrait="'+web('flow-portrait.mp4')+'"' : 'src="'+web('flow.mp4')+'"'
+const data={mark,works,logos,detail,thumbnails,badges,arrow,closeIcon,profile,figtreeLicense,preloadFont,cloud,flow,css:read('style.css'),js,
   gridLines,projectCount,certificateCount:certs.length}
 const output=read('layout.html').replace(/\{\{([\w.-]+)\}\}/g,(_,key)=> data[key] ?? web(key))
 
