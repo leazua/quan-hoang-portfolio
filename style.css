@@ -228,9 +228,10 @@ footer.section{
 .contact-label{display:flex;gap:12px;align-items:center;letter-spacing:.22em;color:#bccde0}
 .contact-label svg{width:24px}
 .contact h2{margin-block:24px;font-size:clamp(40px,min(12.4vw,6vw + 22px,12svh),100px);font-weight:600;letter-spacing:-.042em;line-height:1.04}
-.contact h2 span{color:var(--accent);padding-right:.065em}
+.contact h2>span{color:var(--accent);padding-right:.065em}
+.contact .question-mark{padding-left:.07em}
 @supports (background-clip:text){
- .contact h2 span{background:linear-gradient(112deg,#d6eeff,#60b9ff 80%);background-clip:text;color:transparent}
+ .contact h2>span{background:linear-gradient(112deg,#d6eeff,#60b9ff 80%);background-clip:text;color:transparent}
 }
 .contact h2::after{content:"";display:inline-block;width:.46em;height:.075em;vertical-align:-.09em;background:var(--blue-shift)}
 .contact-note{color:#c4cad5;font-size:clamp(16px,1.4vw,20px);letter-spacing:-.018em;text-wrap:balance}
