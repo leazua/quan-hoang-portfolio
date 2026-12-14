@@ -372,11 +372,61 @@ function setWaterMotion(on){
     water.pause()
   }else if(water.paused)playWater()
 }
+// The strip is decorative. The original text fixes the width and remains accessible.
+function metricStrip(amount){
+  const text=amount.firstChild, end=Number(text.data)
+  const slot=document.createElement('span'), strip=document.createElement('span')
+  slot.className='count-window'
+  strip.className='count-strip'
+  strip.setAttribute('aria-hidden','true')
+  strip.textContent=Array.from({length:end+1},(_,n)=>n).join('\n')
+  text.replaceWith(slot)
+  slot.append(text,strip)
+  const seconds=end===1 ? .64 : 1.12
+  // Each step rests briefly on a whole number. The final steps take longer.
+  const steps=Array.from({length:end},(_,i)=>{
+    const at=n=>seconds*(n/end)*(.72+.28*n/end)
+    const start=at(i), span=at(i+1)-start
+    return {start:start+span*.22,duration:span*.78,y:-100*(i+1)/(end+1)}
+  })
+  return {strip,steps,seconds,restore:()=>slot.replaceWith(text)}
+}
+function metricCounter(amount,index){
+  let started=false, running
+  return (visible,enabled)=>{
+    if(!enabled || !visible){
+      if(running){
+        running.animation.cancel()
+        running.restore()
+        running=null
+      }
+      started=false
+      return
+    }
+    if(started || !amount.animate)return
+    started=true
+    const {strip,steps,seconds,restore}=metricStrip(amount)
+    const frames=[{transform:'translateY(0%)',offset:0}]
+    for(const {start,duration,y} of steps){
+      frames.push({transform:frames.at(-1).transform,offset:start/seconds,easing:'ease-in-out'})
+      frames.push({transform:'translateY('+y+'%)',offset:Math.min(1,(start+duration)/seconds)})
+    }
+    const animation=strip.animate(frames,{duration:seconds*1000,delay:180+index*70,fill:'both'})
+    running={animation,restore}
+    animation.onfinish=()=>{
+      if(running?.animation!==animation)return
+      restore()
+      animation.cancel()
+      running=null
+    }
+  }
+}
 // Keep one native scroll path in both directions, including touch and anchor navigation.
 function setupOpening(){
   const root=$('.opening'), frame=$('.opening-frame'), hero=$('header')
   const panel=$('.statement')
   const lines=panel.querySelectorAll('h2 span'), columns=panel.querySelectorAll('.metrics>div')
+  const counters=Array.from(columns,(column,i)=>metricCounter(column.querySelector('.amount'),i))
   let distance=0, radius=0, pending=0, previous=-1
   function draw(){
     pending=0
@@ -392,7 +442,11 @@ function setupOpening(){
     panel.style.setProperty('--radius',radius*circle*(1.35-.35*circle)+'px')
     lines.forEach((line,i)=>line.style.setProperty('--line',phase(.23+i*.05,.38+i*.05)))
     panel.style.setProperty('--lift',phase(.56,.86))
-    columns.forEach((col,i)=>col.style.setProperty('--show',phase(.64+i*.042,.84+i*.042)))
+    columns.forEach((col,i)=>{
+      const show=phase(.64+i*.042,.84+i*.042)
+      col.style.setProperty('--show',show)
+      counters[i](show>0,animate && !reduced.matches)
+    })
     const covered=circle===1
     if(hero.inert!==covered){
       hero.inert=covered
@@ -405,6 +459,7 @@ function setupOpening(){
     distance=enabled ? root.offsetHeight-frame.offsetHeight : 0
     previous=-1
     if(!distance){
+      counters.forEach(count=>count(false,false))
       hero.inert=false
       return
     }
@@ -420,6 +475,10 @@ function setupOpening(){
   const size=new ResizeObserver(measure)
   size.observe(hero)
   size.observe(motion)
+  // Short viewports use the normal document flow instead of a pinned opening.
+  new IntersectionObserver(([entry])=>{
+    if(!distance)counters.forEach(count=>count(entry.isIntersecting,animate && !reduced.matches))
+  },{threshold:.25}).observe(panel.querySelector('.metrics'))
   window.addEventListener('scroll',()=>{
     if(distance && !pending)pending=requestAnimationFrame(draw)
   },{passive:true})

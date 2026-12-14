@@ -131,7 +131,15 @@ h1 .type-caret{
  margin:clamp(24px,4.5svh,60px) 0 0;
  font-size:min(10.4vw,16svh,172px);line-height:.9;letter-spacing:-.06em;color:#fff
 }
-.metrics .amount span{color:#2198ff;letter-spacing:-.045em}
+.metrics .amount>span:last-child{color:#2198ff;letter-spacing:-.045em}
+/* Keep the real value in the reading order and use its width to anchor the plus. */
+.metrics .count-window{
+ display:inline-block;vertical-align:top;position:relative;clip-path:inset(0 -.5em);color:transparent
+}
+.metrics .count-strip{
+ position:absolute;top:0;right:0;width:max-content;text-align:right;white-space:pre;
+ color:#fff;pointer-events:none;user-select:none
+}
 .metrics dd:last-child{
  margin:clamp(20px,3.5svh,36px) auto 0;width:90%;max-width:22ch;text-wrap:balance;color:#c1c7cf;
  font-size:clamp(15px,1.25vw,21px);letter-spacing:-.013em;line-height:1.42
