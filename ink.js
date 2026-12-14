@@ -1,6 +1,6 @@
 // A small, screen-space velocity field. Each stroke creates two opposing
 // curls so wet pigment flows around the pointer and drifts back into place.
-function createWake(footer){
+function createWake(){
   let w,h,rx,ry,radius,prev,state,next,bytes,life=0
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
   function reset(){
@@ -23,13 +23,12 @@ function createWake(footer){
     reset()
     return {w,h,bytes}
   }
-  function stir(e){
-    if(!state || !e.isPrimary || e.pointerType==='touch')return
-    const rect=footer.getBoundingClientRect()
-    const x=(e.clientX-rect.left)*rx, y=(rect.bottom-e.clientY)*ry
+  function stir({left,bottom,time}){
+    if(!state)return
+    const x=left*rx, y=bottom*ry
     const start=prev
-    prev={x,y,time:e.timeStamp}
-    if(!start || e.timeStamp-start.time>170)return
+    prev={x,y,time}
+    if(!start || time-start.time>170)return
     const dx=x-start.x,dy=y-start.y,length=Math.hypot(dx,dy)
     if(length<.01)return
     const steps=Math.ceil(length/(radius*.35))
@@ -87,15 +86,11 @@ function createWake(footer){
   return {size,stir,advance,leave:()=>{prev=null}}
 }
 
-function setupInk(footer){
-  const canvas=document.createElement('canvas')
-  canvas.className='ink-current'
-  canvas.setAttribute('aria-hidden','true')
-  footer.prepend(canvas)
-  const paper=footer.querySelector('.ink-paper')
-  const wake=createWake(footer)
-  const contrast=matchMedia('(forced-colors: active)')
-  let playing=false,onScreen=false,frame=0,elapsed=0,last=0,render,failed=false
+// The worker and the main-thread fallback share the simulation and its clock.
+function inkLayer(canvas,paper,ready){
+  const wake=createWake()
+  let frame=0,elapsed=0,last=0
+  const source=(paper.naturalWidth||paper.width)/(paper.naturalHeight||paper.height)
   const vertex=`
     attribute vec2 corner;
     varying vec2 uv;
@@ -226,9 +221,9 @@ function setupInk(footer){
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,paper)
     layer(2,'wake')
     let field
-    function fit(w,h){
-      const ratio=w/h,source=paper.naturalWidth/paper.naturalHeight
-      gl.uniform3f(crop,Math.min(1,ratio/source),Math.min(1,source/ratio),matchMedia('(max-width:700px)').matches ? .78 : .5)
+    function fit(w,h,narrow){
+      const ratio=w/h
+      gl.uniform3f(crop,Math.min(1,ratio/source),Math.min(1,source/ratio),narrow ? .78 : .5)
       gl.uniform1f(aspect,ratio)
       gl.viewport(0,0,canvas.width,canvas.height)
       field=wake.size(w,h)
@@ -243,20 +238,16 @@ function setupInk(footer){
     }
     return {fit,paint}
   }
-  let width=0,height=0
-  function resize(){
-    if(!render)return
-    const w=footer.clientWidth,h=footer.clientHeight
-    if(!w||!h||(w===width&&h===height))return
-    width=w
-    height=h
-    const scale=Math.min(devicePixelRatio,1.5,Math.sqrt((w<720?440000:1200000)/(w*h)))
+  const render=makeRenderer()
+  if(!render)throw Error('WebGL unavailable')
+  function resize({w,h,dpr,narrow}){
+    const scale=Math.min(dpr,1.5,Math.sqrt((w<720?440000:1200000)/(w*h)))
     const cw=Math.round(w*scale),ch=Math.round(h*scale)
     if(canvas.width!==cw)canvas.width=cw
     if(canvas.height!==ch)canvas.height=ch
-    render.fit(w,h)
+    render.fit(w,h,narrow)
     render.paint(elapsed,0)
-    canvas.classList.add('ready')
+    ready(true)
   }
   function draw(now){
     if(!last||now-last>=15){
@@ -267,35 +258,130 @@ function setupInk(footer){
     }
     frame=requestAnimationFrame(draw)
   }
-  function sync(){
-    if(!playing||!onScreen||document.hidden||contrast.matches||failed||!paper.complete||!paper.naturalWidth){
-      cancelAnimationFrame(frame)
-      frame=last=0
-      wake.leave()
-      return
-    }
-    if(frame)return
-    if(!render){
-      try{
-        render=makeRenderer()
-        resize()
-      }catch(error){console.warn(error);render=null}
-      if(!render){failed=true;return}
-    }
-    frame=requestAnimationFrame(draw)
+  function stop(){
+    cancelAnimationFrame(frame)
+    frame=last=0
+    wake.leave()
   }
-  footer.addEventListener('pointermove',e=>{if(frame)wake.stir(e)},{passive:true})
-  for(const event of ['pointerleave','pointercancel'])footer.addEventListener(event,wake.leave)
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault()
-    canvas.classList.remove('ready')
-    failed=true
-    render=null
-    width=height=0
-    sync()
+    stop()
+    ready(false)
   })
-  canvas.addEventListener('webglcontextrestored',()=>{failed=false;sync()})
-  new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;sync()}).observe(footer)
+  return ({size,active,point,leave})=>{
+    if(size)resize(size)
+    if(active===false)stop()
+    if(active&&!frame)frame=requestAnimationFrame(draw)
+    if(point&&frame)wake.stir(point)
+    if(leave)wake.leave()
+  }
+}
+
+function inkWorker(){
+  let update
+  self.onmessage=({data})=>{
+    if(data.canvas){
+      update=inkLayer(data.canvas,data.photo,ok=>self.postMessage(ok))
+      data.photo.close()
+    }
+    update(data)
+  }
+}
+
+function setupInk(footer){
+  const paper=footer.querySelector('.ink-paper')
+  const contrast=matchMedia('(forced-colors: active)')
+  let canvas,worker,update,playing=false,onScreen=false,near=false,loading=false,failed=false
+  let width=0,height=0,painted=false
+  function replaceCanvas(){
+    painted=false
+    const next=document.createElement('canvas')
+    next.className='ink-current'
+    next.setAttribute('aria-hidden','true')
+    if(canvas)canvas.replaceWith(next)
+    else footer.prepend(next)
+    canvas=next
+  }
+  replaceCanvas()
+  let background=!!(canvas.transferControlToOffscreen&&window.Worker&&window.createImageBitmap)
+  // On desktop, link the program while the intro already has this texture.
+  // Don't allocate a full drawing buffer or start the loop until needed.
+  const early=background&&matchMedia('(min-width:801px) and (pointer:fine)').matches&&
+    !!document.querySelector('.entry-screen[data-cover]')
+  if(early)paper.loading='eager'
+  const enabled=()=>playing&&!document.hidden&&!contrast.matches
+  function resize(){
+    if(!update||(!near&&!onScreen))return
+    const w=footer.clientWidth,h=footer.clientHeight
+    if(!w||!h||(w===width&&h===height))return
+    width=w
+    height=h
+    update({size:{w,h,dpr:devicePixelRatio,narrow:matchMedia('(max-width:700px)').matches}})
+  }
+  function fallback(){
+    background=false
+    if(worker){
+      worker.onerror=worker.onmessage=null
+      worker.terminate()
+    }
+    worker=update=null
+    width=height=0
+    replaceCanvas()
+    failed=false
+    if(!onScreen||!enabled())return
+    try{
+      update=inkLayer(canvas,paper,ok=>{
+        canvas.classList.toggle('ready',ok)
+        if(!ok){
+          update=null
+          failed=true
+          canvas.addEventListener('webglcontextrestored',fallback,{once:true})
+        }
+      })
+      resize()
+      sync()
+    }catch{failed=true;update=null}
+  }
+  async function prepare(){
+    loading=true
+    let photo
+    try{
+      photo=await createImageBitmap(paper)
+      if(!enabled()||!(early||near||onScreen))return
+      const code=[createWake.toString(),inkLayer.toString(),'('+inkWorker.toString()+')()'].join(';')
+      const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+      try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+      worker.onerror=e=>{e.preventDefault();fallback()}
+      worker.onmessage=({data})=>{
+        if(!data)return fallback()
+        painted=true
+        if(onScreen)canvas.classList.add('ready')
+      }
+      const target=canvas.transferControlToOffscreen()
+      worker.postMessage({canvas:target,photo},[target,photo])
+      update=data=>worker.postMessage(data)
+      resize()
+      sync()
+    }catch{fallback()}
+    finally{loading=false;photo?.close()}
+  }
+  function sync(){
+    const active=enabled()&&onScreen
+    if(active&&painted)canvas.classList.add('ready')
+    if(update)return update({active})
+    if(loading||failed||!enabled()||!(early||near||onScreen)||!paper.complete||!paper.naturalWidth)return
+    if(background)prepare()
+    else if(onScreen)fallback()
+  }
+  footer.addEventListener('pointermove',e=>{
+    if(!update||!onScreen||!enabled()||!e.isPrimary||e.pointerType==='touch')return
+    const rect=footer.getBoundingClientRect()
+    update({point:{left:e.clientX-rect.left,bottom:rect.bottom-e.clientY,time:e.timeStamp}})
+  },{passive:true})
+  for(const event of ['pointerleave','pointercancel'])footer.addEventListener(event,()=>update?.({leave:true}))
+  // Prepare the surface ahead of the footer. Playback still requires visibility.
+  new IntersectionObserver(([entry])=>{near=entry.isIntersecting;resize();sync()},{rootMargin:'1050px 0px'}).observe(footer)
+  new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;resize();sync()}).observe(footer)
   new ResizeObserver(resize).observe(footer)
   contrast.addEventListener('change',sync)
   paper.addEventListener('load',sync,{once:true})

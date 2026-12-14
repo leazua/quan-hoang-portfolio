@@ -123,9 +123,13 @@ function typeHeading(heading){
     }
   }
   const duration=lines.length>1?1600:Math.min(1050,(frames.length-1)*94)
-  heading.animate(frames,{
-    id:'heading-entry',duration,delay:90,fill:'backwards'
-  })
+  const timing={id:'heading-entry',duration,delay:90,fill:'backwards'}
+  const caret=heading.querySelector('i')
+  if(lines.length===1 && caret){
+    // Keep the same steps without inheriting four animated properties every frame.
+    lines[0].animate(frames.map(f=>({clipPath:f['--type-clip'],easing:f.easing})),timing)
+    caret.animate(frames.map(f=>({translate:f['--type-left']+' '+f['--type-top'],easing:f.easing})),timing)
+  }else heading.animate(frames,timing)
 }
 
 function setupEntrances(){
@@ -575,9 +579,15 @@ function setupOpening(){
   new IntersectionObserver(([entry])=>{
     if(!distance)counters.forEach(count=>count(entry.isIntersecting,animate && !reduced.matches))
   },{threshold:.25}).observe(panel.querySelector('.metrics'))
-  window.addEventListener('scroll',()=>{
-    if(distance && !pending && !(previous===1 && scrollY>=distance))pending=requestAnimationFrame(draw)
-  },{passive:true})
+  // Once the pinned section has left, don't force a style flush to read scrollY.
+  function onScroll(){
+    if(distance && !pending)pending=requestAnimationFrame(draw)
+  }
+  new IntersectionObserver(([entry])=>{
+    if(entry.isIntersecting)window.addEventListener('scroll',onScroll,{passive:true})
+    else window.removeEventListener('scroll',onScroll)
+    onScroll()
+  },{rootMargin:'240px 0px'}).observe(root)
   window.addEventListener('pageshow',measure)
   measure()
   return measure
