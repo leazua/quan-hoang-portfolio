@@ -100,10 +100,10 @@ h2{font-size:clamp(36px,6vw,72px);font-weight:500;letter-spacing:-.05em;line-hei
 .band.paused h2{animation-play-state:paused}
 @media(min-width:1440px){.band{margin-bottom:64px}}
 @keyframes work-scroll{to{transform:translateX(var(--shift))}}
-.affiliations{padding-block:clamp(72px,8vw,128px) clamp(64px,7vw,112px)}
+.affiliations{padding-block:clamp(80px,9vw,144px) clamp(72px,8vw,128px)}
 #affiliations-title{
  display:flex;align-items:center;justify-content:center;gap:clamp(16px,1.6vw,28px);
- margin:0 var(--pad) clamp(36px,3.8vw,60px);text-align:center;text-wrap:balance;
+ margin:0 var(--pad) clamp(44px,4.6vw,72px);text-align:center;text-wrap:balance;
  font-size:clamp(26px,2.65vw,38px);letter-spacing:-.05em;line-height:1.08;color:var(--text)
 }
 @media(min-width:600px){
