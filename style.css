@@ -19,7 +19,7 @@ header:before{content:"";position:absolute;inset:0;background:linear-gradient(tr
 .topline,.hero-foot{position:absolute;left:var(--pad);right:var(--pad);display:flex;align-items:flex-start;justify-content:space-between;z-index:3}
 .topline{top:4.7%;line-height:1.52}.mark{width:clamp(38px,3.4vw,66px);color:var(--accent)}.mark img{width:100%;height:auto;transition:filter .2s}.mark:hover img{filter:brightness(1.35)}
 .topline nav,.social{display:grid;justify-items:start}.topline nav{position:absolute;left:calc(50% + var(--width) / 2 + 24px)}.social{justify-items:end}.social a{display:flex;gap:.5em;align-items:center}.social .icon{color:var(--accent)}
-.social span{font-weight:400;color:#dfdfdf}.menu{display:none}
+.social span{font-weight:400;color:#dfdfdf}.menu{display:none;order:1}
 .portrait{position:absolute;z-index:-1;left:50%;top:var(--mid);transform:translate(-50%,-50%);height:var(--photo-height);width:var(--width);overflow:hidden;background:#161616}
 .portrait img{height:100%;width:100%;object-fit:cover;object-position:53% 50%;filter:grayscale(1) contrast(1.10) brightness(.86)}
 .portrait:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#020202f7 0%,#000b 17%,#0006 46%,#0001 100%),radial-gradient(ellipse at 54% 42%,transparent 20%,#0003 65%,#0007 122%)}
@@ -119,6 +119,7 @@ header:has(.motion.paused) + main summary:after{transition:none}
 table{border-collapse:collapse;margin:26px 0;width:100%;font-variant-numeric:tabular-nums}caption{text-align:left;margin-bottom:12px}th,td{text-align:right;padding:.65em .3em;border-bottom:1px solid #383838}th:first-child,td:first-child{text-align:left}th{color:var(--accent);font-size:13px}
 #education{--study-width:43%;--study-gap:clamp(16px,1.6vw,32px)}
 #education .section-title{align-items:flex-end}
+.study-title{margin-bottom:16px;color:var(--accent);letter-spacing:.05em}
 .school{text-align:right;font-size:clamp(16px,1.25vw,22px);letter-spacing:-.02em;color:#ccc}
 .school h3{font-size:clamp(26px,2.25vw,44px);font-weight:500;letter-spacing:-.052em;line-height:1.15;color:var(--text);margin-bottom:.2em}
 .school small{margin-top:.24em}
@@ -246,7 +247,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
  .hero-foot{bottom:6%}.hero-foot .fields{font-size:12px}.hero-foot .icon{font-size:15px}
  .about,.certs{grid-template-columns:1fr;gap:38px}.cert-show{gap:22px 10px;margin-top:26px}.about figure{max-width:400px}.about img{aspect-ratio:1.04}
  .certs h2,h2{font-size:clamp(46px,11.6vw,85px)}.section-title{align-items:start;flex-direction:column;gap:18px;margin-bottom:36px}
- .section-title>span.micro{display:none}.section-title.micro{flex-direction:row}.body{margin:0 0 30px}
+ .section-title.micro{flex-direction:row}.body{margin:0 0 30px}
  summary{grid-template-columns:1fr auto;gap:5px 12px}summary span:nth-child(2),summary time{grid-column:1}summary:after{grid-column:2;grid-row:1/3}
  summary small{display:inline;font-size:13px}summary span:nth-child(2){color:#ccc}summary time{margin-top:0}
  .project{border-radius:14px}.prize{margin-top:28px}.project h3{font-size:13vw}

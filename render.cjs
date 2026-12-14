@@ -22,9 +22,8 @@ const arrow = '<svg aria-hidden="true" class="icon"><use href="#arrow"/></svg>'
 const out = (url,name,cl='') => '<a class="'+cl+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+name+arrow+'</a>'
 const profile = 'https://www.linkedin.com/in/quan-hoang-936356334/'
 const cta = (p,inside=false) => [
-  p.recording && !inside ? '<button class="pill" data-open="'+p.slug+'" data-play>Watch demo<span class="play">▶</span></button>' : '',
-  p.parts ? '<button class="pill" '+(inside?'data-watch':'data-open="'+p.slug+'" data-play')+'>Watch videos<span class="play">▶</span></button>' : '',
-  !p.recording ? out(p.demo,'Live demo',p.parts?'ghost':'pill') : (inside ? out(p.demo,'Live site','ghost') : ''),
+  p.recording || p.parts ? '<button class="pill" '+(inside?'data-watch':'data-open="'+p.slug+'" data-play')+'>'+(p.parts?'Watch videos':'Watch demo')+'<span class="play">▶</span></button>' : '',
+  p.demo ? out(p.demo,'Live demo',p.parts?'ghost':'pill') : '',
   p.repo ? out(p.repo,'GitHub','ghost') : '',
   p.video && inside ? out(p.video,'Video','ghost') : ''
 ].join('')
@@ -63,7 +62,7 @@ const detail = projects.map((p,i)=>[
   stage('02',p.method,p.discovery,interviewSource(p)),
   stage('03','What I prioritised',p.choice),
   p.parts ? series(p) : '',
-  p.recording?'<figure class="recording"><video controls muted playsinline preload="metadata" aria-label="Estagent room tour, silent demo excerpt" src="'+web(p.recording)+'"></video><figcaption>30-second excerpt from our team demo. The viewer moves from a room panorama to the connected floor plan. The live site may be unavailable.</figcaption></figure>':'',
+  p.recording?'<figure class="recording"><video controls muted playsinline preload="metadata" aria-label="Estagent room tour, silent demo excerpt" src="'+web(p.recording)+'"></video><figcaption>30-second excerpt from our team demo. The viewer moves from a room panorama to the connected floor plan.</figcaption></figure>':'',
   p.figure?'<figure><img src="'+web(p.figure)+'" alt="'+p.caption+'"><figcaption>'+p.caption+'</figcaption></figure>':'',
   stage('04','What I’d test next',p.next),
   '<button class="proof" data-photo="'+p.slug+'"><img '+(p.cover===p.photo?'data-cover':'src="'+web(p.photo)+'"')+' alt="'+p.alt+'"><span>'+p.award+' '+arrow+'</span></button>',

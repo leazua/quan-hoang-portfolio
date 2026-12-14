@@ -16,7 +16,6 @@
     "discovery": "I split the interviews into three groups. Neither of the two remote renters could tell how the rooms connected. Both recent viewers said a room felt different in person. I asked four agents what renters still needed after seeing a listing. All four had sent extra photos to explain the layout.",
     "choice": "I mapped how renters shortlisted homes alongside how agents answered questions. Both groups needed a way to see how one room led to the next. In our prototype, agents pin photos to rooms and renters follow a route through the 3D floor plan.",
     "next": "I’d ask renters to trace the route from the entrance to the bedroom using a photo gallery or a tour, then compare how often each group gets it right.",
-    "demo": "https://estagent.duckdns.org/",
     "repo": "https://github.com/PhuocDang2104/MLIoT_Estagent_Codex",
     "recording": "estagent-sample.webm",
     "figure": "tour.webp",

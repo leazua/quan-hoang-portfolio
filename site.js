@@ -19,7 +19,11 @@ function setMenu(on){
   menu.querySelector('span').textContent=on?'−':'+'
 }
 menu.onclick=()=>setMenu(!nav.classList.contains('open'))
-document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false)})
+document.addEventListener('click',e=>{if(nav.classList.contains('open') && !menu.contains(e.target))setMenu(false)})
+document.addEventListener('focusin',e=>{
+  if(nav.classList.contains('open') && !menu.contains(e.target) && !nav.contains(e.target))setMenu(false)
+})
+matchMedia('(max-width:800px)').addEventListener('change',()=>setMenu(false))
 document.addEventListener('keydown',e=>{if(e.key==='Escape' && nav.classList.contains('open')){setMenu(false);menu.focus()}})
 const band=$('.band'), track=$('#work-title'), unit=track.firstElementChild
 function fitWorkTitle(){
@@ -326,10 +330,13 @@ document.addEventListener('click',event=>{
   if(btn.dataset.open)openCase(btn.dataset.open,btn.hasAttribute('data-play'))
   else if(btn.dataset.part)selectPart(btn)
   else if(btn.hasAttribute('data-watch')){
-    const part=content.querySelector('[data-part][aria-pressed="true"]') || content.querySelector('[data-part]')
-    selectPart(part)
-    part.focus({preventScroll:true})
-    part.closest('.series').scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'})
+    const video=content.querySelector('.recording video')
+    const target=video || content.querySelector('[data-part][aria-pressed="true"]') || content.querySelector('[data-part]')
+    if(!target)return
+    if(video)video.play().catch(()=>{})
+    else selectPart(target)
+    target.focus({preventScroll:true})
+    target.closest('.recording').scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'})
   }
   else if(btn.dataset.photo)showPhoto(sources[btn.dataset.photo])
   else if(btn.dataset.evidence){
@@ -371,8 +378,11 @@ function setupSmoothScroll(){
     for(const step of steps)top+=step.distance*pulse(Math.max(0,now-step.start)/duration)/full
     // Move the real page so anchors, the scrollbar and keyboard focus stay aligned.
     window.scrollTo({top,behavior:'instant'})
-    // The first frame can still be exactly at the top or bottom of the page.
-    if(!steps.length || top<0 || top>document.documentElement.scrollHeight-innerHeight)return stop()
+    // scrollY can be fractional while scrollHeight is rounded. Only the edge
+    // we're moving towards can stop a step, especially on its first frame.
+    if(!steps.length)return stop()
+    const root=document.documentElement
+    if(steps[0].distance>0 ? top>=root.scrollHeight-root.clientHeight : top<=0)return stop()
     frame=requestAnimationFrame(draw)
   }
   function enqueue(event,distance){
@@ -396,8 +406,7 @@ function setupSmoothScroll(){
       if(Math.abs(deltaY)<50 || !Number.isInteger(deltaY))precisionUntil=now+150
       if(now<precisionUntil)return stop()
     }
-    const distance=deltaMode===1 ? deltaY*100/3 : deltaMode===2 ? deltaY*innerHeight :
-      (-event.wheelDeltaY || deltaY)*100/120
+    const distance=deltaMode===1 ? deltaY*100/3 : deltaMode===2 ? deltaY*innerHeight : deltaY
     enqueue(event,distance)
   },{passive:false})
   window.addEventListener('keydown',event=>{
