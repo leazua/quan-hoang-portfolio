@@ -467,7 +467,7 @@ function metricStrip(amount){
   strip.textContent=Array.from({length:end+1},(_,n)=>n).join('\n')
   text.replaceWith(slot)
   slot.append(text,strip)
-  const seconds=end===1 ? .64 : 1.12
+  const seconds=end===1 ? .5 : .82
   // Each step rests briefly on a whole number. The final steps take longer.
   const steps=Array.from({length:end},(_,i)=>{
     const at=n=>seconds*(n/end)*(.72+.28*n/end)
@@ -496,7 +496,7 @@ function metricCounter(amount,index){
       frames.push({transform:frames.at(-1).transform,offset:start/seconds,easing:'ease-in-out'})
       frames.push({transform:'translateY('+y+'%)',offset:Math.min(1,(start+duration)/seconds)})
     }
-    const animation=strip.animate(frames,{duration:seconds*1000,delay:180+index*70,fill:'both'})
+    const animation=strip.animate(frames,{duration:seconds*1000,delay:120+index*55,fill:'both'})
     running={animation,restore}
     animation.onfinish=()=>{
       if(running?.animation!==animation)return
@@ -509,9 +509,8 @@ function metricCounter(amount,index){
 // Keep one native scroll path in both directions, including touch and anchor navigation.
 function setupOpening(){
   const root=$('.opening'), frame=$('.opening-frame'), hero=$('header')
-  const panel=$('.statement'),title=$('#statement-title')
-  const lines=panel.querySelectorAll('h2 span'), columns=panel.querySelectorAll('.metrics>div')
-  const counters=Array.from(columns,(column,i)=>metricCounter(column.querySelector('.amount'),i))
+  const panel=$('.statement'), lines=panel.querySelectorAll('h2 span')
+  const counters=Array.from(panel.querySelectorAll('.metrics .amount'),metricCounter)
   let distance=0, radius=0, pending=0, previous=-1
   function draw(){
     pending=0
@@ -535,13 +534,14 @@ function setupOpening(){
       const from=.23+i*.05,to=.38+i*.05
       if(changes(from,to))line.style.setProperty('--line',phase(from,to))
     })
-    if(changes(.56,.86))title.style.setProperty('--lift',phase(.56,.86))
-    columns.forEach((col,i)=>{
-      if(!changes(.64+i*.042,.84+i*.042))return
-      const show=phase(.64+i*.042,.84+i*.042)
-      col.style.setProperty('--show',show)
-      counters[i](show>0,animate && !reduced.matches)
-    })
+    // Complete the reveal even when scrolling stops. A lower return threshold
+    // keeps small trackpad reversals from restarting the counters.
+    const shown=panel.classList.contains('show-metrics')
+    const show=progress>=(shown ? .46 : .58)
+    if(show!==shown){
+      panel.classList.toggle('show-metrics',show)
+      counters.forEach(count=>count(show,true))
+    }
     const covered=circle===1
     if(hero.inert!==covered){
       hero.inert=covered
@@ -554,6 +554,7 @@ function setupOpening(){
     distance=enabled ? root.offsetHeight-frame.offsetHeight : 0
     previous=-1
     if(!distance){
+      panel.classList.remove('show-metrics')
       counters.forEach(count=>count(false,false))
       hero.inert=false
       return

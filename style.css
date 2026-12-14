@@ -128,8 +128,6 @@ h1 .type-caret{
 /* The quote and figures stay in the reading order without motion or JavaScript. */
 /* Scroll values belong to the animated element, never to its descendants. */
 @property --radius{syntax:"<length>";inherits:false;initial-value:0px}
-@property --lift{syntax:"<number>";inherits:false;initial-value:0}
-@property --show{syntax:"<number>";inherits:false;initial-value:0}
 @property --line{syntax:"<number>";inherits:false;initial-value:0}
 .opening-frame{position:relative;isolation:isolate}
 .statement{
@@ -173,7 +171,7 @@ h1 .type-caret{
  .metrics dd:last-child{margin-top:16px;font-size:clamp(12px,3.25vw,15px);line-height:1.4}
 }
 @media screen{
- .opening.scrub::after{content:"";display:block;height:calc(var(--mobile-height,100svh) * 1.65)}
+ .opening.scrub::after{content:"";display:block;height:calc(var(--mobile-height,100svh) * .9)}
  .scrub .opening-frame{position:sticky;top:0}
  .scrub .statement{
   position:absolute;inset:0;z-index:1;padding:0;
@@ -181,20 +179,32 @@ h1 .type-caret{
  }
  .scrub #statement-title{
   position:absolute;top:50%;width:100%;
-  transform:translateY(calc(-50% - var(--lift,0) * 21.5svh)) scale(calc(1 - var(--lift,0) * .23))
+  --rise:21.5svh;--scale:.77;
+  transform:translateY(-50%);transition:transform .34s ease-in-out
+ }
+ .scrub .show-metrics #statement-title{
+  transform:translateY(calc(-50% - var(--rise))) scale(var(--scale));
+  transition:transform .48s cubic-bezier(.22,1,.36,1)
  }
  .scrub #statement-title span{
   opacity:var(--line,0);transform:translateY(calc((1 - var(--line,0)) * .38em))
  }
  .scrub .metrics{position:absolute;top:67%;left:50%;transform:translate(-50%,-50%);margin:0}
  .scrub .metrics>div{
-  opacity:var(--show,0);transform:translateY(calc((1 - var(--show,0)) * 5svh))
+  opacity:0;transform:translateY(4svh);
+  transition:opacity .16s ease-out,transform .24s ease-out
  }
+ .scrub .show-metrics .metrics>div{
+  opacity:1;transform:translateY(0);
+  transition:opacity .3s ease-out,transform .42s cubic-bezier(.22,1,.36,1);
+  transition-delay:.1s
+ }
+ .scrub .show-metrics .metrics>div:nth-child(2){transition-delay:.155s}
+ .scrub .show-metrics .metrics>div:nth-child(3){transition-delay:.21s}
 }
 @media screen and (max-aspect-ratio:1/1){
  .scrub #statement-title{
-  font-size:10vw;
-  transform:translateY(calc(-50% - var(--lift,0) * 17svh)) scale(calc(1 - var(--lift,0) * .04))
+  font-size:10vw;--rise:17svh;--scale:.96;
  }
  .scrub .metrics{top:63%}
  .scrub .metrics .amount{font-size:min(16.5vw,11svh)}
