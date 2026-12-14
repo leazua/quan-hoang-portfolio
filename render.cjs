@@ -19,10 +19,11 @@ const web = name => {
   return 'data:' + type + ';base64,' + bytes.toString('base64')
 }
 const arrow = '<svg aria-hidden="true" class="icon"><use href="#arrow"/></svg>'
+const closeIcon = '<span aria-hidden="true">×</span><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 const out = (url,name,cl='') => '<a class="'+cl+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+name+arrow+'</a>'
 const profile = 'https://www.linkedin.com/in/quan-hoang-936356334/'
 const cta = (p,inside=false) => [
-  p.recording || p.parts ? '<button class="pill" '+(inside?'data-watch':'data-open="'+p.slug+'" data-play')+'>'+(p.parts?'Watch videos':'Watch demo')+'<span class="play">▶</span></button>' : '',
+  p.recording || p.parts ? '<button class="pill" '+(inside?'data-watch':'data-open="'+p.slug+'" data-play')+'>Watch demo'+arrow+'</button>' : '',
   p.demo ? out(p.demo,'Live demo',p.parts?'ghost':'pill') : '',
   p.repo ? out(p.repo,'GitHub','ghost') : '',
   p.video && inside ? out(p.video,'Video','ghost') : ''
@@ -46,7 +47,7 @@ const series = p => [
   '<div class="parts" role="group" aria-label="Select a video">',
   ...p.parts.map(({url,duration},i)=>'<button type="button" data-part="'+(i+1)+'" data-src="'+url.replace(/\/view$/, '/preview')+'" aria-pressed="false">Part '+(i+1)+' <span>'+duration+'</span></button>'),
   '</div>',
-  '<div class="player"><button type="button" class="poster" data-watch aria-label="Watch '+p.name+' part 1"><img src="'+web(p.poster)+'" alt=""><span>▶ &nbsp; Watch part 1</span></button></div>',
+  '<div class="player"><button type="button" class="poster" data-watch aria-label="Watch '+p.name+' part 1"><img src="'+web(p.poster)+'" alt=""><span>Watch part 1'+arrow+'</span></button></div>',
   '<div class="drive-links"><span>Open in Google Drive</span>',
   ...p.parts.map(({url},i)=>out(url,'Part '+(i+1))),
   '</div></section>'
@@ -87,7 +88,7 @@ const badges=certs.map(([name,issuer,date,file])=>{
 }).join('')
 const mark = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(__dirname,'media','quan-mark.svg')).toString('base64')
 const figtreeLicense=read('media/figtree-OFL.txt').trim()
-const data={mark,works,detail,thumbnails,badges,arrow,profile,figtreeLicense,css:read('style.css'),js:read('site.js')}
+const data={mark,works,detail,thumbnails,badges,arrow,closeIcon,profile,figtreeLicense,css:read('style.css'),js:read('site.js')}
 const output=read('layout.html').replace(/\{\{([\w.-]+)\}\}/g,(_,key)=> data[key] ?? web(key))
 
 if (webBuild) {

@@ -435,7 +435,10 @@ function showPhoto({src,alt,caption}){
 document.addEventListener('click',event=>{
   const btn=event.target.closest('button')
   if(!btn)return
-  if(btn.dataset.open)openCase(btn.dataset.open,btn.hasAttribute('data-play'))
+  if(btn.dataset.open){
+    viewer.classList.toggle('pointer-open',mobileLayout.matches && event.detail>0)
+    openCase(btn.dataset.open,btn.hasAttribute('data-play'))
+  }
   else if(btn.dataset.part)selectPart(btn)
   else if(btn.hasAttribute('data-watch')){
     const video=content.querySelector('.recording video')
@@ -460,6 +463,8 @@ for(const el of [box,viewer]){
     if(event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom)el.close()
   })
 }
+// Restore the focus ring as soon as a keyboard user navigates the dialog.
+viewer.addEventListener('keydown',()=>viewer.classList.remove('pointer-open'))
 viewer.addEventListener('close',()=>{content.querySelector('video')?.pause();content.replaceChildren()})
 
 function setupSmoothScroll(){

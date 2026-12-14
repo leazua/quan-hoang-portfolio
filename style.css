@@ -68,7 +68,7 @@ h2{font-size:clamp(36px,6vw,72px);font-weight:500;letter-spacing:-.05em;line-hei
 .project-info{margin-top:auto}
 .role{color:var(--accent)}h3{letter-spacing:-.045em;font-weight:500;line-height:1.04}.project h3{font-size:clamp(40px,4.5vw,56px);margin:12px 0 14px -.04em}
 .project-info p{font-size:var(--body-size);max-width:30em;letter-spacing:-.01em;text-wrap:pretty;line-height:1.5}
-.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px}.actions .ghost{border:1px solid #aaa}.read{padding:0 10px}.play{font-size:10px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px}.actions .ghost{border:1px solid #aaa}.read{padding:0 10px}
 .prize{position:absolute;right:var(--card-pad);bottom:var(--card-pad);text-align:right;display:grid;gap:4px}.prize strong{font-size:clamp(15px,1.45vw,20px);font-weight:500;letter-spacing:-.035em}.prize span{font-size:13px;color:#ccc}
 .section{padding:var(--section-space) var(--pad);background:var(--surface);color:var(--text)}
 .section.light{
@@ -290,6 +290,18 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
 .poster img{object-fit:cover}
 .poster span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#080808;padding:13px 20px;white-space:nowrap;font-size:14px;border-radius:50px}
 .poster:hover span{background:var(--blue);color:white}
+/* Keep the desktop play mark. Mobile watch buttons share the other action links' SVG. */
+@media not all and (max-width:800px){
+ .close svg,:is([data-play],[data-watch]) .icon{display:none}
+ .pill:is([data-play],[data-watch])::after{content:"\25B6\FE0E";font-size:10px}
+ .poster span::before{content:"\25B6\FE0E\20\A0\20"}
+}
+@media(max-width:800px){
+ .close span{display:none}
+ .close{-webkit-tap-highlight-color:transparent}
+ #viewer.pointer-open .close:focus{outline:none}
+ .poster span{display:inline-flex;align-items:center;gap:.45em}
+}
 .drive-links{font-size:14px;color:#ccc;flex-wrap:wrap;gap:0 18px}
 .drive-links span{margin-right:auto}
 .drive-links a{display:inline-flex;align-items:center;min-height:42px;gap:5px;color:var(--accent)}
