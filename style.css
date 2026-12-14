@@ -29,23 +29,32 @@ header:before{content:"";position:absolute;inset:0;background:linear-gradient(tr
 .portrait:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#020202f7 0%,#000b 17%,#0006 46%,#0001 100%),radial-gradient(ellipse at 54% 42%,transparent 20%,#0003 65%,#0007 122%)}
 
 h1{position:absolute;left:50%;width:min(68vw,120svh);top:var(--mid);transform:translate(-50%,-50%);pointer-events:none}
-h1 svg{width:100%;height:auto;overflow:visible}h1 text{font-family:Arial,sans-serif;font-size:335px;font-weight:700;letter-spacing:-.045em;word-spacing:.045em;fill:white;clip-path:url(#outer)}
-h1 .line{stroke:#ffffff91;fill:none;stroke-width:1.25;vector-effect:non-scaling-stroke;clip-path:url(#inner)}
+h1 svg{width:100%;height:auto;overflow:visible;font:700 335px Arial,sans-serif}
+h1 text{vector-effect:non-scaling-stroke}
+h1 .solid{fill:white;clip-path:url(#outer)}
+h1 .line{stroke:#ffffff91;fill:none;stroke-width:1.25;clip-path:url(#inner)}
+h1 .type-caret{
+  --after-q:340px;--after-u:596px;--after-a:896px;--after-n:1164px;
+  transform:translateX(var(--after-n));
+}
+@media(max-width:800px), (pointer:coarse) and (max-height:600px){
+  h1 .type-caret{--after-q:324px;--after-u:576px;--after-a:889px;--after-n:1135px}
+}
 /* Type both SVG layers together so the portrait boundary stays fixed. */
 @media (prefers-reduced-motion: no-preference) {
   h1 { --type-cycle: 5.6s; }
-  h1 tspan, h1 .type-caret {
+  h1 use, h1 .type-caret {
     animation: var(--type-cycle) steps(1, end) infinite;
   }
-  h1 tspan:nth-child(1) { animation-name: type-q; }
-  h1 tspan:nth-child(2) { animation-name: type-u; }
-  h1 tspan:nth-child(3) { animation-name: type-a; }
-  h1 tspan:nth-child(4) { animation-name: type-n; }
+  h1 use[href="#glyph-q"] { animation-name: type-q; }
+  h1 use[href="#glyph-u"] { animation-name: type-u; }
+  h1 use[href="#glyph-a"] { animation-name: type-a; }
+  h1 use[href="#glyph-n"] { animation-name: type-n; }
   h1 .type-caret {
     animation-name: type-position, type-blink;
     animation-timing-function: steps(1, end), ease-in-out;
   }
-  header:has(.motion.paused) h1 :is(tspan, .type-caret) { animation: none; }
+  header:has(.motion.paused) h1 :is(use, .type-caret) { animation: none; }
 }
 
 @keyframes type-q {
@@ -65,11 +74,11 @@ h1 .line{stroke:#ffffff91;fill:none;stroke-width:1.25;vector-effect:non-scaling-
   21% { visibility: visible; }
 }
 @keyframes type-position {
-  0%, 97%, 100% { transform: translateX(-1150px); }
-  8%, 95% { transform: translateX(-824px); }
-  13%, 93% { transform: translateX(-568px); }
-  16.5%, 91% { transform: translateX(-268px); }
-  21% { transform: translateX(0); }
+  0%, 97%, 100% { transform: translateX(14px); }
+  8%, 95% { transform: translateX(var(--after-q)); }
+  13%, 93% { transform: translateX(var(--after-u)); }
+  16.5%, 91% { transform: translateX(var(--after-a)); }
+  21% { transform: translateX(var(--after-n)); }
 }
 @keyframes type-blink {
   0%, 29%, 38%, 46%, 55%, 100% { opacity: 1; }
@@ -84,12 +93,13 @@ main,footer{--pad:max(5vw,(100% - var(--content-width))/2)}
 h2{font-size:clamp(36px,6vw,72px);font-weight:500;letter-spacing:-.05em;line-height:1.08}
 #work{padding-block:min(8vw,60px) var(--section-space);background:var(--surface)}
 .band{overflow:hidden;margin-bottom:40px}
-.band h2{display:flex;width:max-content;white-space:nowrap;line-height:1;letter-spacing:-.06em;font-size:clamp(min(10.5vw,60px),8vw,96px);animation:work-scroll var(--lap,0s) linear infinite}
+/* Wait for fitWorkTitle to set both values. WebKit can cache a zero-distance first lap. */
+.band h2{display:flex;width:max-content;white-space:nowrap;line-height:1;letter-spacing:-.06em;font-size:clamp(min(10.5vw,60px),8vw,96px);animation:work-scroll var(--lap) linear infinite}
 .band span{display:flex;flex:none;align-items:center;gap:.25em;padding-inline:.125em}
 .band svg{flex:none;width:.82em;height:auto}
 .band.paused h2{animation-play-state:paused}
 @media(min-width:1440px){.band{margin-bottom:64px}}
-@keyframes work-scroll{to{transform:translateX(var(--shift,0px))}}
+@keyframes work-scroll{to{transform:translateX(var(--shift))}}
 .stack{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:clamp(32px,4vw,60px);padding:0 var(--pad)}
 @media(max-width:800px){.stack{gap:22px}}
 /* Size the cards as a group so neither the source photos nor the copy change individual heights. */

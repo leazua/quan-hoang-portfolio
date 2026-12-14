@@ -41,10 +41,16 @@
   <svg aria-hidden="true" viewBox="0 0 1300 314">
    <defs>
     <linearGradient id="blue" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0034bc"/><stop offset=".56" stop-color="#0051ed"/><stop offset="1" stop-color="#089eff"/></linearGradient>
-    <clipPath id="outer"><rect x="-20" y="-30" width="470" height="410"/><rect x="850" y="-30" width="470" height="410"/></clipPath><clipPath id="inner"><rect x="450" y="-30" width="400" height="410"/></clipPath></defs>
-   <text class="solid" x="-12" y="260" textLength="1145" lengthAdjust="spacingAndGlyphs"><tspan>Q</tspan><tspan>U</tspan><tspan>A</tspan><tspan>N</tspan></text>
-   <text class="line" x="-12" y="260" textLength="1145" lengthAdjust="spacingAndGlyphs"><tspan>Q</tspan><tspan>U</tspan><tspan>A</tspan><tspan>N</tspan></text>
-   <path class="type-caret" fill="url(#blue)" d="M1164 260h136v30h-136z"/>
+    <clipPath id="outer"><rect x="-20" y="-30" width="470" height="410"/><rect x="850" y="-30" width="470" height="410"/></clipPath><clipPath id="inner"><rect x="450" y="-30" width="400" height="410"/></clipPath>
+    <!-- WebKit can ignore a shared textLength across animated tspans. -->
+    <text id="glyph-q" x="-12" y="260" textLength="322" lengthAdjust="spacingAndGlyphs">Q</text>
+    <text id="glyph-u" x="291.5" y="260" textLength="299" lengthAdjust="spacingAndGlyphs">U</text>
+    <text id="glyph-a" x="572" y="260" textLength="299" lengthAdjust="spacingAndGlyphs">A</text>
+    <text id="glyph-n" x="852.5" y="260" textLength="299" lengthAdjust="spacingAndGlyphs">N</text>
+   </defs>
+   <g class="solid"><use href="#glyph-q"/><use href="#glyph-u"/><use href="#glyph-a"/><use href="#glyph-n"/></g>
+   <g class="line"><use href="#glyph-q"/><use href="#glyph-u"/><use href="#glyph-a"/><use href="#glyph-n"/></g>
+   <path class="type-caret" fill="url(#blue)" d="M0 260h136v30H0z"/>
   </svg>
  </h1>
  <div class="hero-foot">
