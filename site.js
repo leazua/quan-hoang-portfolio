@@ -243,17 +243,20 @@ for(const group of document.querySelectorAll('#experience, #education')){
       if(row.open || !index)return
       const above=rows.slice(0,index).filter(el=>el.open || el.offsetHeight>el.firstElementChild.offsetHeight+2)
       if(!above.length)return
-      let lastScroll=window.scrollY
+      // Native scroll anchoring can shift scrollY as the panels resize.
+      // Stop tracking on actual user input instead of those layout shifts.
+      const tracking=new AbortController()
+      const stop=()=>tracking.abort()
+      for(const type of ['wheel','touchmove','pointerdown','keydown','hashchange']){
+        window.addEventListener(type,stop,{passive:true,capture:true,signal:tracking.signal})
+      }
       function followTitle(){
-        if(!row.open || Math.abs(window.scrollY-lastScroll)>1)return
+        if(!row.open || tracking.signal.aborted)return stop()
         const top=title.getBoundingClientRect().top
-        if(top<16){
-          window.scrollBy({top:top-16,behavior:'instant'})
-          lastScroll=window.scrollY
-        }
+        if(top<16)window.scrollBy({top:top-16,behavior:'instant'})
         if(above.some(el=>!el.open && el.offsetHeight>el.firstElementChild.offsetHeight+2)){
           requestAnimationFrame(followTitle)
-        }
+        }else stop()
       }
       requestAnimationFrame(followTitle)
     })
