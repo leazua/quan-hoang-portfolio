@@ -10,21 +10,23 @@ body{margin:0;font:16px/1.48 "Helvetica Neue",Arial,sans-serif;background:var(--
 /* Paired blue panels cover the wordmark, then wipe away from the left. */
 @media screen and (prefers-reduced-motion:no-preference){
  .entry-screen:not([hidden]){
-  position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:none;
+  position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:none;contain:strict;
   display:grid;grid-template-columns:repeat(8,1fr);background:#030303;
-  animation:entry-wipe .3s linear 1.3s both
+  animation:entry-wipe .3s linear 1.3s forwards
  }
  .entry-screen b{
   position:absolute;inset:0;display:grid;place-items:center;
   color:white;font:800 clamp(40px,5.2vw,92px)/1 Arial,sans-serif;letter-spacing:-.055em
  }
  .entry-screen i{
-  position:relative;background:var(--blue);transform-origin:left;
+  position:relative;background:var(--blue);transform-origin:left;will-change:transform;
   animation:entry-fill .6s linear .1s both
  }
  .entry-screen i:nth-of-type(n+3){animation-delay:.4s}
  .entry-screen i:nth-of-type(n+5){animation-delay:.7s}
  .entry-screen i:nth-of-type(n+7){animation-delay:1s}
+ /* Avoid compositing the full-screen video behind the opaque panels. */
+ .entry-screen[data-cover] ~ .opening{opacity:0}
  /* Begin typing only as the portrait is uncovered. Skipping releases it too. */
  .entry-screen[data-cover] ~ .opening header :is(.topline,.hero-foot,.portrait picture,h1 use,.type-caret){
   animation-play-state:paused
@@ -250,6 +252,10 @@ h2{font-size:clamp(36px,6vw,72px);font-weight:500;letter-spacing:-.05em;line-hei
 }
 .logo-track li{flex:none;height:4.2em;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .logo-track .logo{flex:none;height:auto;max-width:none;opacity:.9;filter:brightness(0) invert(1)}
+/* Close the gap in the P at marquee size. Align to the stem in both source files. */
+.logo-track .vnpt{
+ background:linear-gradient(90deg,transparent 57.52%,black 57.52% 59.76%,transparent 59.76%) center 45% / 100% 26% no-repeat
+}
 /* Preserve the counters and white cutouts in logos with coloured backgrounds. */
 .logo-track .negative{filter:grayscale(1) invert(1) brightness(1.85);mix-blend-mode:screen}
 .logo-track .positive{filter:grayscale(1) contrast(2.5);mix-blend-mode:screen}

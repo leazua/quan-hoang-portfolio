@@ -42,6 +42,17 @@ document.addEventListener('focusin',e=>{
 mobileLayout.addEventListener('change',()=>setMenu(false))
 document.addEventListener('keydown',e=>{if(e.key==='Escape' && nav.classList.contains('open')){setMenu(false);menu.focus()}})
 const band=$('.band'), logoWindow=$('.logo-window')
+// Cloning an image can start a request even when the original is lazy.
+// Prepare complete loops ahead of the viewport, including horizontal neighbours.
+function beforeVisible(element,prepare){
+  const observer=new IntersectionObserver(entries=>{
+    if(!entries.some(entry=>entry.isIntersecting))return
+    observer.disconnect()
+    for(const img of element.querySelectorAll('img[loading="lazy"]'))img.loading='eager'
+    prepare()
+  },{rootMargin:'1500px 0px'})
+  observer.observe(element)
+}
 function repeatAcross(viewport,pixelsPerSecond){
   const track=viewport.firstElementChild,unit=track.firstElementChild
   function fit(){
@@ -68,10 +79,9 @@ function repeatAcross(viewport,pixelsPerSecond){
   const size=new ResizeObserver(fit)
   size.observe(viewport)
   size.observe(unit)
-  fit()
 }
-repeatAcross(band,50)
-repeatAcross(logoWindow,38)
+beforeVisible(band,()=>repeatAcross(band,50))
+beforeVisible(logoWindow,()=>repeatAcross(logoWindow,38))
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let animate=!reduced.matches, visible=true
 
@@ -173,8 +183,7 @@ function setupEntrances(){
 const finishEntrances=setupEntrances()
 
 function setupCursorTrail(canvas){
-  const ctx=canvas.getContext('2d')
-  if(!ctx)return ()=>{}
+  let ctx
   const points=[], ripples=[]
   const trailSamples=12, trailLife=180, rippleLife=280
   let frame=0
@@ -186,6 +195,10 @@ function setupCursorTrail(canvas){
   }
   function schedule(){
     if(frame)return
+    if(!ctx){
+      ctx=canvas.getContext('2d')
+      if(!ctx)return
+    }
     if(canvas.hidden){
       canvas.hidden=false
       const ratio=Math.min(devicePixelRatio,2)
@@ -262,11 +275,7 @@ function setupQuotes(){
   const wrap=n=>(n%count+count)%count
   let position=0, active=-1, frame=0, last=0, move=null, inView=false, playing=animate
 
-  // A second set lets each card wrap only when it is fully off screen.
   const dots=quotes.map((quote,i)=>{
-    const copy=quote.cloneNode(true)
-    copy.setAttribute('aria-hidden','true')
-    rail.append(copy)
     const dot=document.createElement('button')
     dot.type='button'
     dot.setAttribute('aria-label','Show quote from '+quote.querySelector('span').firstChild.textContent)
@@ -274,11 +283,21 @@ function setupQuotes(){
     $('.quote-dots').append(dot)
     return dot
   })
-  const cards=[...rail.children]
+  // Reserve the same positions before adding the second set for seamless wrapping.
+  const cards=quotes.slice()
+  beforeVisible(rail,()=>{
+    for(const quote of quotes){
+      const copy=quote.cloneNode(true)
+      copy.setAttribute('aria-hidden','true')
+      rail.append(copy)
+      cards.push(copy)
+    }
+    draw()
+  })
   rail.classList.add('sliding')
   controls.hidden=false
   function draw(){
-    const total=cards.length
+    const total=count*2
     cards.forEach((card,i)=>{
       const offset=(i-position+total+count)%total-count
       card.style.transform='translateX(calc((100% + var(--card-gap)) * '+offset+'))'

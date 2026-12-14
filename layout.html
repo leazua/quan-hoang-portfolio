@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080808">
+{{preloadFont}}
 <title>Quan Hoang's Portfolio</title>
 <script>
 // Refresh at the hero without changing direct links or Back/Forward navigation.
@@ -102,7 +103,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
   </nav>
   <div class="social"><a href="{{profile}}" rel="noopener noreferrer" target="_blank">LinkedIn {{arrow}}</a><span>Ho Chi Minh City, VN</span></div>
  </div>
- <div class="portrait"><picture><img src="{{quan.jpg}}" alt="QUAN walking down a staircase beside the sea."></picture></div>
+ <div class="portrait"><picture><img fetchpriority="high" decoding="async" src="{{quan.jpg}}" alt="QUAN walking down a staircase beside the sea."></picture></div>
  <h1 aria-label="QUAN">
   <svg aria-hidden="true" viewBox="0 0 1300 314">
    <defs>
@@ -151,7 +152,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
 </div>
 <main>
  <section class="section about light" id="about">
-  <figure><img alt="QUAN smiling under a tree" src="{{quan-about.jpg}}" loading="lazy"><figcaption class="micro">QUAN <span>Ho Chi Minh City</span></figcaption></figure>
+  <figure><img alt="QUAN smiling under a tree" loading="lazy" decoding="async" fetchpriority="low" src="{{quan-about.jpg}}"><figcaption class="micro">QUAN <span>Ho Chi Minh City</span></figcaption></figure>
   <div><h2><span class="type-text">About me</span><i aria-hidden="true">_</i></h2>
   <p class="intro">I’m Hoang Minh Quan. I want to use technology to make people’s lives a little easier.</p>
   <p>My journey into product started while I was studying logistics at RMIT Vietnam. I joined hackathons out of curiosity and discovered how much I enjoyed working with others to turn ideas into something people could use.</p>
@@ -314,21 +315,21 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
   <div class="quotes" id="colleague-quotes">
    <figure>
     <figcaption>
-     <img src="{{do-tran-tuan-anh.png}}" width="800" height="800" loading="lazy" alt="">
+     <img loading="lazy" decoding="async" src="{{do-tran-tuan-anh.png}}" width="800" height="800" alt="">
      <span>Do Tran Tuan Anh<small>Software Engineer at GRADION</small></span>
     </figcaption>
     <blockquote>Even as a Project Manager, Quan never treated the technical side as someone else's job.</blockquote>
    </figure>
    <figure>
     <figcaption>
-     <img class="high-crop" src="{{truong-minh-dat.png}}" width="800" height="800" loading="lazy" alt="">
+     <img class="high-crop" loading="lazy" decoding="async" src="{{truong-minh-dat.png}}" width="800" height="800" alt="">
      <span>Truong Minh Dat<small>Investment Banking Intern at Sun Group</small></span>
     </figcaption>
     <blockquote>What stands out to me most about Quan is his exceptional ability to bring structure and clarity to complex challenges.</blockquote>
    </figure>
    <figure>
     <figcaption>
-     <img class="close-up" src="{{nguyen-quoc-hung.png}}" width="800" height="800" loading="lazy" alt="">
+     <img class="close-up" loading="lazy" decoding="async" src="{{nguyen-quoc-hung.png}}" width="800" height="800" alt="">
      <span>Quốc Hưng Nguyễn<small>Future Leader Program at Manulife</small></span>
     </figcaption>
     <blockquote>Quan impressed me with his sharp critical thinking, agility with numbers and a relentless drive for efficiency (he will never let me check my data sheet manually).</blockquote>

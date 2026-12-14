@@ -6,7 +6,19 @@ const webBuild = require.main === module
 const dist = path.join(__dirname, 'dist')
 if (webBuild) fs.mkdirSync(path.join(dist, 'media'), {recursive:true})
 const read = name => fs.readFileSync(path.join(__dirname,name),'utf8')
+// Pre-encoded display assets keep the public build dependency-free. The
+// single-file edition continues to embed the originals for offline use.
+const displayFiles = {
+  'quan.jpg':'quan-2048.webp',
+  'quan-about.jpg':'quan-about-1440.webp',
+  'logo-vnpt.png':'logo-vnpt-640.webp',
+  'do-tran-tuan-anh.png':'do-tran-tuan-anh-800.webp',
+  'truong-minh-dat.png':'truong-minh-dat-800.webp',
+  'nguyen-quoc-hung.png':'nguyen-quoc-hung-800.webp',
+  'midnight-ink.png':'midnight-ink-1774.webp'
+}
 const web = name => {
+  if (webBuild && displayFiles[name]) name = displayFiles[name]
   const file = path.join(__dirname,'media',name)
   const type = {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.webm':'video/webm','.mp4':'video/mp4','.woff2':'font/woff2','.svg':'image/svg+xml'}[path.extname(name)]
   if (!type) throw Error('Unsupported media')
@@ -115,7 +127,7 @@ const logos = [
   ['OpenAI','logo-openai.svg',6.7],
   ['Amazon Web Services (AWS)','logo-aws.svg',4.25],
   ['MoMo','logo-momo.svg',2.55,'positive',134],
-  ['VNPT AI','logo-vnpt.png',7.5],
+  ['VNPT AI','logo-vnpt.png',7.5,'vnpt'],
   ['VinUniversity','logo-vinuni.png',5.7,'negative',155],
   ['University of Economics Ho Chi Minh City','logo-ueh.png',4.35],
   ['Kühne Logistics University','logo-klu.svg',8.25,'negative'],
@@ -123,7 +135,7 @@ const logos = [
   ['For Green Future Foundation','logo-green-future.png',4.3,'',232],
   ['Business Startup Support Centre','logo-bssc.png',7.55,'negative bssc',120]
 ].map(([name,file,width,classes='',scale=100])=>
-  '<li style="width:'+width+'em"><img class="logo '+classes+'" src="'+web(file)+'" alt="'+name+'" style="width:'+scale+'%" decoding="async"></li>'
+  '<li style="width:'+width+'em"><img class="logo '+classes+'" loading="lazy" decoding="async" src="'+web(file)+'" alt="'+name+'" style="width:'+scale+'%"></li>'
 ).join('')
 const certs = [
   ['Breaking into Product Management','Breaking into Product Management · Batch 16','2026','bpm.webp','Product'],
@@ -152,7 +164,8 @@ const gridLines=[
 ].join('')
 // Total across the CV, including projects outside Selected Work.
 const projectCount=10
-const data={mark,works,logos,detail,thumbnails,badges,arrow,closeIcon,profile,figtreeLicense,css:read('style.css'),js,
+const preloadFont=webBuild ? '<link rel="preload" as="font" type="font/woff2" href="media/figtree-latin-400-normal.woff2" crossorigin>' : ''
+const data={mark,works,logos,detail,thumbnails,badges,arrow,closeIcon,profile,figtreeLicense,preloadFont,css:read('style.css'),js,
   gridLines,projectCount,certificateCount:certs.length}
 const output=read('layout.html').replace(/\{\{([\w.-]+)\}\}/g,(_,key)=> data[key] ?? web(key))
 
