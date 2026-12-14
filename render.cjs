@@ -27,10 +27,9 @@ const cta = (p,inside=false) => [
   p.repo ? out(p.repo,'GitHub','ghost') : '',
   p.video && inside ? out(p.video,'Video','ghost') : ''
 ].join('')
-const works = projects.map((p,i)=>[
+const works = projects.map(p=>[
   '<article class="project '+p.slug+'" aria-labelledby="p-'+p.slug+'">',
   '<img src="'+web(p.cover)+'" alt="'+(p.cover===p.photo?p.alt:p.coverAlt || '')+'" class="scene" loading="lazy">',
-  '<div class="case-label micro"><span>0'+(i+1)+' / 04</span><span>'+p.type+'</span></div>',
   '<div class="project-info"><div class="micro role">Product Owner &nbsp; / &nbsp; '+p.when+'</div>',
   '<h3 id="p-'+p.slug+'">'+p.name+'</h3><p>'+p.one+'</p>',
   '<div class="actions">'+cta(p)+'<button data-open="'+p.slug+'" class="read">Case study '+arrow+'</button></div></div>',

@@ -48,7 +48,7 @@ h2{font-size:clamp(36px,6vw,72px);font-weight:500;letter-spacing:-.05em;line-hei
 @keyframes work-scroll{to{transform:translateX(var(--shift,0px))}}
 .stack{display:flex;flex-direction:column;gap:clamp(32px,4vw,60px);padding:0 var(--pad)}
 @media(max-width:800px){.stack{gap:22px}}
-.project{isolation:isolate;position:relative;flex:none;scroll-margin-top:5svh;height:min(84svh,56vw,730px);min-height:520px;overflow:hidden;border-radius:21px;background:#151515;--card-pad:clamp(28px,3.2vw,44px);padding:var(--card-pad);display:flex;align-items:flex-start;flex-direction:column;justify-content:space-between;border:1px solid #ffffff1a;box-shadow:0 -8px 50px #0006}
+.project{isolation:isolate;position:relative;flex:none;scroll-margin-top:5svh;height:min(84svh,56vw,730px);min-height:520px;overflow:hidden;border-radius:21px;background:#151515;--card-pad:clamp(28px,3.2vw,44px);padding:var(--card-pad);display:flex;align-items:flex-start;flex-direction:column;border:1px solid #ffffff1a;box-shadow:0 -8px 50px #0006}
 .scene,.project:after{position:absolute;z-index:-2;inset:0;height:100%;width:100%;object-fit:cover;transition:transform .8s}.project:after{content:"";z-index:-1;background:linear-gradient(0deg,#000d,transparent 75%),linear-gradient(90deg,#0009,transparent 77%),linear-gradient(#0004,transparent 33%)}
 .estagent{background:#09090b;container-type:size}
 .estagent .scene{inset:49% auto auto 72%;translate:-50% -50%;width:min(62%,210cqh);height:auto;mask-image:linear-gradient(90deg,transparent,#000 23%),linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-composite:intersect}
@@ -65,7 +65,7 @@ h2{font-size:clamp(36px,6vw,72px);font-weight:500;letter-spacing:-.05em;line-hei
 .greenflow .scene{left:auto;width:84%;object-position:right 54%;transform-origin:right center;mask-image:linear-gradient(90deg,transparent,#000 54%)}
 .greenflow:after{background:linear-gradient(90deg,#091320 18%,#091320d9 37%,transparent 70%),linear-gradient(0deg,#060b13f5,transparent 34%,transparent 78%,#0c10164d)}
 .meetmate .scene{object-position:50% 52%}
-.case-label{display:flex;gap:24px;align-items:center}.case-label span+span:before{content:"";width:22px;height:1px;background:currentColor;display:inline-block;vertical-align:middle;margin-right:24px}
+.project-info{margin-top:auto}
 .role{color:var(--accent)}h3{letter-spacing:-.045em;font-weight:500;line-height:1.04}.project h3{font-size:clamp(40px,4.5vw,56px);margin:12px 0 14px -.04em}
 .project-info p{font-size:var(--body-size);max-width:30em;letter-spacing:-.01em;text-wrap:pretty;line-height:1.5}
 .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px}.actions .ghost{border:1px solid #aaa}.read{padding:0 10px}.play{font-size:10px}
@@ -235,7 +235,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
 #lightbox figcaption{padding:14px 20px;line-height:1.5}
 @media(max-height:550px){#lightbox .pan,#lightbox img{max-height:53svh}}
 @media(max-width:1080px){
- .prize{position:static;text-align:left;align-self:flex-start;margin-top:20px}.prize span{font-size:12px}.project-info{margin-top:auto}.project-info p{max-width:29em}
+ .prize{position:static;text-align:left;align-self:flex-start;margin-top:20px}.prize span{font-size:12px}.project-info p{max-width:29em}
  .project{height:76svh;min-height:535px}
  .about{gap:5vw;grid-template-columns: 37fr 55fr}.about figcaption span{display:none}
  .fields{gap:14px}.fields span+span:before{margin-right:14px}
@@ -267,7 +267,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
  .project{height:82svh;min-height:570px;padding:24px 20px}.project:after{background:linear-gradient(#0008,transparent 19%,#0006 32%,#000d 61%,#050505 100%)}
  .scene{height:62%;object-position:65% center}.meetmate .scene{object-position:50% 33%}
  .project h3{font-size:clamp(34px,9.75vw,40px);margin:.16em 0 .24em -.05em}
- .case-label{font-size:10px;gap:10px}.case-label span+span:before{width:14px;margin-right:10px}.role{font-size:11px}
+ .role{font-size:11px}
  .actions{gap:7px;margin-top:20px}.actions>*{min-height:42px;font-size:10.5px;gap:5px;padding:0 10px}.actions .read{padding:0 2px;margin-left:1px}
  .project-info p{font-size:16px}.prize{gap:1px;margin-top:20px}.prize strong{font-size:15px}.prize span{font-size:12px}
  .gallery{grid-template-columns:1fr;gap:34px}.gallery img{border-radius:8px}.gallery span{font-size:22px}
@@ -300,13 +300,11 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
 }
 @media(max-width:840px),(max-aspect-ratio:9/10){
  :is(.estagent,.sundew,.greenflow).project{min-height:690px}
- :is(.estagent,.sundew,.greenflow) .case-label{padding:6px 10px;background:#0a0814b8;border-radius:4px;z-index:1}
  .estagent .scene{inset:0 0 auto;translate:none;width:100%;height:min(58%,65vw);object-position:50% 40%;mask-image:linear-gradient(black 81%,transparent)}
  .estagent.project:after{background:linear-gradient(#0007,transparent 13%,transparent 50%,#08080a 72%)}
  .greenflow .scene{inset:0 0 auto;width:100%;height:60%;mask-image:linear-gradient(black 51%,transparent)}
  .greenflow.project:after{background:linear-gradient(#0006,transparent 16%,transparent 32%,#091320dc 56%,#08090a)}
  .estagent .project-info p,.greenflow .project-info p{max-width:34em}
- :is(.estagent,.greenflow) .project-info{margin-top:auto}
  :is(.estagent,.greenflow) .prize{position:static;text-align:left;margin-top:20px}
  .sundew .scene{top:0;left:0;width:100%;height:56%;translate:none;object-position:58% 52%;mask-image:linear-gradient(to bottom,black 70%,transparent)}
  .sundew:after{background:linear-gradient(to bottom,#0009,transparent 14%,transparent 37%,#100b10eb 55%,#09090a)}
