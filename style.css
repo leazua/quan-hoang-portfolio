@@ -24,9 +24,19 @@ header:before{content:"";position:absolute;inset:0;background:linear-gradient(tr
 .topline nav{position:absolute;left:calc(50% + var(--width) / 2 + 24px);line-height:20px}
 .social{justify-items:end}.social a{display:flex;gap:.5em;align-items:center}.social .icon{color:var(--accent)}
 .social span{font-weight:400;color:#dfdfdf}.menu{display:none;order:1}
-.portrait{position:absolute;z-index:-1;left:50%;top:var(--mid);transform:translate(-50%,-50%);height:var(--photo-height);width:var(--width);overflow:hidden;background:#161616}
+.portrait{
+ position:absolute;z-index:-1;left:50%;top:var(--mid);transform:translate(-50%,-50%);
+ height:var(--photo-height);width:var(--width);overflow:hidden;background:#030303;
+ /* Finish the fade before the crop so fractional pixels can't leave a bright seam. */
+ --portrait-fade:linear-gradient(#000 70%,#000e 76%,#0008 84%,#0002 92%,transparent 97%);
+ -webkit-mask-image:var(--portrait-fade);
+ mask-image:var(--portrait-fade);
+ clip-path:inset(0 0 1%)
+}
+/* Zoom the photo and shading together, then clip once at the portrait frame. */
+.portrait picture{position:absolute;inset:0}
 .portrait img{height:100%;width:100%;object-fit:cover;object-position:53% 50%;filter:grayscale(1) contrast(1.10) brightness(.86)}
-.portrait:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#020202f7 0%,#000b 17%,#0006 46%,#0001 100%),radial-gradient(ellipse at 54% 42%,transparent 20%,#0003 65%,#0007 122%)}
+.portrait picture:after{content:"";position:absolute;inset:-2px;background:linear-gradient(0deg,#020202f7 0%,#000b 17%,#0006 46%,#0001 100%),radial-gradient(ellipse at 54% 42%,transparent 20%,#0003 65%,#0007 122%)}
 
 /* Place the portrait edges in the gaps at x=311 and x=874 in the 1300-unit SVG. */
 h1{position:absolute;left:50%;width:calc(var(--width)*2.31);top:var(--mid);transform:translate(-45.55%,-50%);pointer-events:none}
@@ -583,7 +593,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
  to{clip-path:inset(0)}
 }
 @media screen and (prefers-reduced-motion:no-preference){
- .portrait img{animation:portrait-in 1.15s cubic-bezier(.22,1,.36,1) backwards}
+ .portrait picture{animation:portrait-in 1.15s cubic-bezier(.22,1,.36,1) backwards}
  .topline,.hero-foot{animation:arrive .72s cubic-bezier(.22,1,.36,1) var(--entry-delay,0ms) backwards}
  .topline{--entry-delay:90ms}
  .hero-foot{--entry-delay:320ms}
