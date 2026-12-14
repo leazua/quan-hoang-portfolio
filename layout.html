@@ -78,9 +78,9 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
 </script>
 <canvas id="cursor-trail" aria-hidden="true" hidden></canvas>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
- <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 20 4M4 4h16v16" stroke="currentColor" stroke-width="1.9" fill="none"/></symbol>
- <linearGradient id="work-wave" gradientUnits="userSpaceOnUse" x1="6" y1="62" x2="77" y2="5">
-  <stop stop-color="#003acb"/><stop offset=".53" stop-color="#0062ee"/><stop offset="1" stop-color="#18abff"/>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 20 4M4 4h16v16" stroke-width="1.9" fill="none"/></symbol>
+ <linearGradient id="blue" x1="0" y1="1" x2="1" y2="0">
+  <stop stop-color="#0633c1"/><stop offset=".5" stop-color="#0054ef"/><stop offset="1" stop-color="#009cff"/>
  </linearGradient>
 </svg>
 <a class="skip" href="#work">Skip to projects</a>
@@ -107,7 +107,6 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
  <h1 aria-label="QUAN">
   <svg aria-hidden="true" viewBox="0 0 1300 314">
    <defs>
-    <linearGradient id="blue" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0034bc"/><stop offset=".56" stop-color="#0051ed"/><stop offset="1" stop-color="#089eff"/></linearGradient>
     <clipPath id="outer"><rect x="-20" y="-30" width="470" height="410"/><rect x="850" y="-30" width="470" height="410"/></clipPath><clipPath id="inner"><rect x="450" y="-30" width="400" height="410"/></clipPath>
     <!-- WebKit can ignore a shared textLength across animated tspans. -->
     <text id="glyph-q" x="-12" y="260" textLength="322" lengthAdjust="spacingAndGlyphs">Q</text>
@@ -164,7 +163,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
  </section>
  <section id="work" aria-labelledby="work-title">
   <div class="band"><h2 id="work-title"><span>Selected work<svg viewBox="0 0 90 70" aria-hidden="true">
-   <path fill="none" stroke="var(--accent)" stroke-width="9" d="M4 22C34 -6 56 36 86 8M4 42C34 14 56 56 86 28M4 62C34 34 56 76 86 48"/>
+   <path fill="none" stroke="url(#blue) var(--accent)" stroke-width="9" d="M4 22C34 -6 56 36 86 8M4 42C34 14 56 56 86 28M4 62C34 34 56 76 86 48"/>
   </svg></span></h2></div>
   <div class="stack">{{works}}</div>
   <div class="affiliations" role="group" aria-labelledby="affiliations-title">
@@ -347,7 +346,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
  <img class="ink-paper" src="{{midnight-ink.png}}" alt="" loading="lazy" decoding="async">
  <div class="contact">
   <p class="micro contact-label">
-   <svg viewBox="0 0 90 70" aria-hidden="true"><path fill="none" stroke="url(#work-wave)" stroke-width="9" d="M4 22C34 -6 56 36 86 8M4 42C34 14 56 56 86 28M4 62C34 34 56 76 86 48"/></svg>
+   <svg viewBox="0 0 90 70" aria-hidden="true"><path fill="none" stroke="url(#blue) var(--accent)" stroke-width="9" d="M4 22C34 -6 56 36 86 8M4 42C34 14 56 56 86 28M4 62C34 34 56 76 86 48"/></svg>
    Get in touch
   </p>
   <h2 id="contact-title"><span class="type-text">What can we</span><br> <span class="type-text">make <span class="highlight">easier<span class="question-mark">?</span></span></span></h2>
