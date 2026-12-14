@@ -31,6 +31,50 @@ header:before{content:"";position:absolute;inset:0;background:linear-gradient(tr
 h1{position:absolute;left:50%;width:min(68vw,120svh);top:var(--mid);transform:translate(-50%,-50%);pointer-events:none}
 h1 svg{width:100%;height:auto;overflow:visible}h1 text{font-family:Arial,sans-serif;font-size:335px;font-weight:700;letter-spacing:-.045em;word-spacing:.045em;fill:white;clip-path:url(#outer)}
 h1 .line{stroke:#ffffff91;fill:none;stroke-width:1.25;vector-effect:non-scaling-stroke;clip-path:url(#inner)}
+/* Type both SVG layers together so the portrait boundary stays fixed. */
+@media (prefers-reduced-motion: no-preference) {
+  h1 { --type-cycle: 5.6s; }
+  h1 tspan, h1 .type-caret {
+    animation: var(--type-cycle) steps(1, end) infinite;
+  }
+  h1 tspan:nth-child(1) { animation-name: type-q; }
+  h1 tspan:nth-child(2) { animation-name: type-u; }
+  h1 tspan:nth-child(3) { animation-name: type-a; }
+  h1 tspan:nth-child(4) { animation-name: type-n; }
+  h1 .type-caret {
+    animation-name: type-position, type-blink;
+    animation-timing-function: steps(1, end), ease-in-out;
+  }
+  header:has(.motion.paused) h1 :is(tspan, .type-caret) { animation: none; }
+}
+
+@keyframes type-q {
+  0%, 97%, 100% { visibility: hidden; }
+  8% { visibility: visible; }
+}
+@keyframes type-u {
+  0%, 95%, 100% { visibility: hidden; }
+  13% { visibility: visible; }
+}
+@keyframes type-a {
+  0%, 93%, 100% { visibility: hidden; }
+  16.5% { visibility: visible; }
+}
+@keyframes type-n {
+  0%, 91%, 100% { visibility: hidden; }
+  21% { visibility: visible; }
+}
+@keyframes type-position {
+  0%, 97%, 100% { transform: translateX(-1150px); }
+  8%, 95% { transform: translateX(-824px); }
+  13%, 93% { transform: translateX(-568px); }
+  16.5%, 91% { transform: translateX(-268px); }
+  21% { transform: translateX(0); }
+}
+@keyframes type-blink {
+  0%, 29%, 38%, 46%, 55%, 100% { opacity: 1; }
+  31%, 36%, 48%, 53% { opacity: .12; }
+}
 .hero-foot{bottom:8%;align-items:center}.fields{display:flex;align-items:center;gap:clamp(20px,2vw,36px)}.fields span+span:before{content:'/';margin-right:clamp(20px,2vw,36px);color:#858585}
 .pill,.ghost,.read{display:inline-flex;align-items:center;justify-content:center;gap:15px;min-height:45px;padding:0 22px;border-radius:99px;white-space:nowrap}
 .pill{background:white;color:#0d0d0d}.pill:hover,.ghost:hover{background:#0049da;color:white;border-color:#0049da}
