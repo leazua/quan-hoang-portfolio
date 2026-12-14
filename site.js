@@ -205,25 +205,45 @@ function setupCursorTrail(canvas){
       ctx=canvas.getContext('2d')
       if(!ctx)return
     }
-    if(canvas.hidden){
+    frame=requestAnimationFrame(draw)
+  }
+  // A moving tile keeps the difference blend local. Grow in chunks for
+  // fast sweeps and simultaneous click rings, preserving the entire path.
+  function place(){
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
+    function include(p,r){
+      left=Math.min(left,p.x-r);right=Math.max(right,p.x+r)
+      top=Math.min(top,p.y-r);bottom=Math.max(bottom,p.y+r)
+    }
+    for(const point of points)include(point,4)
+    for(const ring of ripples)include(ring,53)
+    const ratio=Math.min(devicePixelRatio,2)
+    const w=Math.ceil((right-left+2)/256)*256
+    const h=Math.ceil((bottom-top+2)/256)*256
+    if(canvas.hidden || w*ratio>canvas.width || h*ratio>canvas.height){
+      const width=canvas.hidden?w:Math.max(w,canvas.width/ratio)
+      const height=canvas.hidden?h:Math.max(h,canvas.height/ratio)
+      const cw=Math.round(width*ratio),ch=Math.round(height*ratio)
+      if(canvas.width!==cw)canvas.width=cw
+      if(canvas.height!==ch)canvas.height=ch
+      canvas.style.width=width+'px'
+      canvas.style.height=height+'px'
       canvas.hidden=false
-      const ratio=Math.min(devicePixelRatio,2)
-      const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
-      if(canvas.width!==w || canvas.height!==h){
-        canvas.width=w
-        canvas.height=h
-      }
-      ctx.setTransform(ratio,0,0,ratio,0,0)
       ctx.lineCap=ctx.lineJoin='round'
     }
-    frame=requestAnimationFrame(draw)
+    const x=Math.floor(left*ratio),y=Math.floor(top*ratio)
+    canvas.style.transform='translate3d('+x/ratio+'px,'+y/ratio+'px,0)'
+    ctx.resetTransform()
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    ctx.setTransform(ratio,0,0,ratio,-x,-y)
   }
   function draw(now){
     frame=0
-    ctx.clearRect(0,0,canvas.width,canvas.height)
     const head=points[points.length-1]
     if(head && now-head.time>=trailLife)points.length=0
     while(ripples.length && now-ripples[0].time>=rippleLife)ripples.shift()
+    if(points.length<2 && !ripples.length){canvas.hidden=true;return}
+    place()
     if(points.length>1){
       // Preserve the full path so faster sweeps leave a longer streak.
       const tail=points[0]
@@ -247,8 +267,7 @@ function setupCursorTrail(canvas){
       ctx.lineWidth=2
       ctx.stroke()
     }
-    if(points.length>1 || ripples.length)schedule()
-    else canvas.hidden=true
+    schedule()
   }
   function enabled(e){
     return animate && !e.target.closest?.('dialog') &&
@@ -291,23 +310,40 @@ function setupQuotes(){
   })
   // Reserve the same positions before adding the second set for seamless wrapping.
   const cards=quotes.slice()
+  const track=document.createElement('div')
+  track.className='quote-track'
+  track.append(...quotes)
+  rail.append(track)
   beforeVisible(rail,()=>{
     for(const quote of quotes){
       const copy=quote.cloneNode(true)
       copy.setAttribute('aria-hidden','true')
-      rail.append(copy)
+      track.append(copy)
       cards.push(copy)
     }
     draw()
   })
   rail.classList.add('sliding')
   controls.hidden=false
+  let lastSlot
+  const lastFocus=[]
   function draw(){
     const total=count*2
+    // Move one track per frame. Only reposition the individual cards when
+    // crossing a slot or adding the clones for the seamless loop.
+    const slot=Math.ceil(position)
+    if(slot!==lastSlot || cards.length!==lastFocus.length){
+      cards.forEach((card,i)=>{
+        const offset=(i-slot+total+count)%total-count
+        card.style.transform='translateX(calc((100% + var(--card-gap)) * '+offset+'))'
+      })
+      lastSlot=slot
+    }
+    track.style.transform='translateX(calc((100% + var(--card-gap)) * '+(slot-position)+'))'
     cards.forEach((card,i)=>{
-      const offset=(i-position+total+count)%total-count
-      card.style.transform='translateX(calc((100% + var(--card-gap)) * '+offset+'))'
-      card.classList.toggle('current',Math.abs(offset)<=.55)
+      const focused=Math.abs((i-position+total+count)%total-count)<=.55
+      if(focused!==lastFocus[i])card.classList.toggle('current',focused)
+      lastFocus[i]=focused
     })
     const index=wrap(Math.round(position))
     if(index!==active){
@@ -473,7 +509,7 @@ function metricCounter(amount,index){
 // Keep one native scroll path in both directions, including touch and anchor navigation.
 function setupOpening(){
   const root=$('.opening'), frame=$('.opening-frame'), hero=$('header')
-  const panel=$('.statement')
+  const panel=$('.statement'),title=$('#statement-title')
   const lines=panel.querySelectorAll('h2 span'), columns=panel.querySelectorAll('.metrics>div')
   const counters=Array.from(columns,(column,i)=>metricCounter(column.querySelector('.amount'),i))
   let distance=0, radius=0, pending=0, previous=-1
@@ -499,7 +535,7 @@ function setupOpening(){
       const from=.23+i*.05,to=.38+i*.05
       if(changes(from,to))line.style.setProperty('--line',phase(from,to))
     })
-    if(changes(.56,.86))panel.style.setProperty('--lift',phase(.56,.86))
+    if(changes(.56,.86))title.style.setProperty('--lift',phase(.56,.86))
     columns.forEach((col,i)=>{
       if(!changes(.64+i*.042,.84+i*.042))return
       const show=phase(.64+i*.042,.84+i*.042)
@@ -546,6 +582,24 @@ function setupOpening(){
   return measure
 }
 const measureOpening=setupOpening()
+// Follow the site's global motion, visibility and dialog controls. The browser
+// handles all movement. No scroll handlers, per-frame JS or extra WebGL context.
+const setMistMotion=(()=>{
+  const fields=document.querySelectorAll('.content-mist')
+  const nearby=new IntersectionObserver(entries=>{
+    for(const entry of entries)entry.target.classList.toggle('near',entry.isIntersecting)
+  },{rootMargin:'160px 0px'})
+  for(const field of fields)for(const side of field.children)nearby.observe(side)
+  // Hand off to the existing live ink as the contact panel takes over.
+  const article=document.querySelector('#colleagues .content-mist')
+  new IntersectionObserver(([entry])=>{
+    article.classList.toggle('resting',entry.intersectionRatio>=.6)
+  },{threshold:.6}).observe(document.querySelector('#contact'))
+  return enabled=>{
+    for(const field of fields)field.classList.toggle('moving',enabled)
+  }
+})()
+
 function updateMotion(){
   const label=animate?'Pause animations':'Play animations'
   if(!animate){
@@ -554,6 +608,7 @@ function updateMotion(){
   }
   const running=animate && !dialogOpen && !document.hidden
   setInkMotion(running)
+  setMistMotion(running)
   band.classList.toggle('paused',!running)
   logoWindow.classList.toggle('paused',!running)
   motion.title=label
@@ -751,7 +806,7 @@ document.addEventListener('click',event=>{
     if(video)video.play().catch(()=>{})
     else selectPart(target)
     target.focus({preventScroll:true})
-    target.closest('.recording').scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'})
+    target.closest('.recording').scrollIntoView({block:'center',behavior:reduced.matches || !animate?'instant':'smooth'})
   }
   else if(btn.dataset.photo)showPhoto(sources[btn.dataset.photo])
   else if(btn.dataset.evidence){

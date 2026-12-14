@@ -140,8 +140,13 @@ function setupInk(footer){
       vec2 drift=(255.0*field.rg-128.0)/127.0;
       float swirl=smoothstep(.0,.95,field.b+.65*length(drift));
       p-=drift*.17*smoothstep(.0,.12,length(drift)+field.b);
-      vec2 wisps=wash(7.5*p+vec2(-.43*t,.29*t));
-      p+=.12*swirl*vec2(wisps.y,-wisps.x);
+      // Only the disturbed region needs a second current. The background
+      // pigment still flows on touch screens and when the pointer is idle.
+      vec2 wisps=vec2(0.);
+      if(swirl>0.){
+        wisps=wash(7.5*p+vec2(-.43*t,.29*t));
+        p+=.12*swirl*vec2(wisps.y,-wisps.x);
+      }
       float spread=clamp(aspect*.31,.25,.74);
       p=eddy(p,vec2(-spread,-.14+.12*sin(t)),.52+.36*sin(t*.83));
       p=eddy(p,vec2(spread,.06+.15*cos(t*.72)),-.64+.42*cos(t*.91));
@@ -165,10 +170,12 @@ function setupInk(footer){
       water-=.115*edge(rim+.014,.024)+.12*edge(ridge-.12,.036);
       vec3 color=mix(deep,blue,clamp(water,.0,1.0));
       // Curl darker and bluer layers into one another, without a light source.
-      float fold=wisps.x+.7*wisps.y+.42*fine.x+.15*sin(19.0*q.y+4.*b.y);
-      vec3 ribbon=mix(deep,mix(marine,teal,.42+.33*a.y),
-                      smoothstep(-.23,.29,fold)*.8+.15*edge(fold+.13,.07));
-      color=mix(color,ribbon,.86*swirl);
+      if(swirl>0.){
+        float fold=wisps.x+.7*wisps.y+.42*fine.x+.15*sin(19.0*q.y+4.*b.y);
+        vec3 ribbon=mix(deep,mix(marine,teal,.42+.33*a.y),
+                        smoothstep(-.23,.29,fold)*.8+.15*edge(fold+.13,.07));
+        color=mix(color,ribbon,.86*swirl);
+      }
       float amount=clamp(.16+.60*mass+.13*b.x+.14*edge(rim,.15)+.55*swirl,.05,.9);
       vec2 st=uv*crop.xy+(1.0-crop.xy)*vec2(crop.z,.5);
       vec3 base=texture2D(paper,vec2(st.x,1.0-st.y)).rgb;
@@ -182,19 +189,11 @@ function setupInk(footer){
       const shader=gl.createShader(type)
       gl.shaderSource(shader,source)
       gl.compileShader(shader)
-      if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
       gl.attachShader(program,shader)
       gl.deleteShader(shader)
     }
     gl.linkProgram(program)
-    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
-    gl.useProgram(program)
-    gl.disable(gl.DITHER)
-    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
-    const location=gl.getAttribLocation(program,'corner')
-    gl.enableVertexAttribArray(location)
-    gl.vertexAttribPointer(location,2,gl.FLOAT,false,0,0)
+    // Prepare the noise texture while the GPU links the shaders.
     const random=new Uint8Array(256*256*4)
     let seed=32145
     for(let i=0;i<random.length;i++){
@@ -204,6 +203,14 @@ function setupInk(footer){
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,random)
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+    gl.useProgram(program)
+    gl.disable(gl.DITHER)
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
+    const location=gl.getAttribLocation(program,'corner')
+    gl.enableVertexAttribArray(location)
+    gl.vertexAttribPointer(location,2,gl.FLOAT,false,0,0)
     const seconds=gl.getUniformLocation(program,'seconds')
     const crop=gl.getUniformLocation(program,'crop')
     const aspect=gl.getUniformLocation(program,'aspect')

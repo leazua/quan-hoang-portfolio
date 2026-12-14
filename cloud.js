@@ -54,8 +54,8 @@
     const time=uniform('seconds'),aspect=uniform('aspect'),crop=uniform('crop')
     gl.uniform1i(uniform('paper'),1)
     function resize({width,height,ratio,mobile}){
-      canvas.width=width
-      canvas.height=height
+      if(canvas.width!==width)canvas.width=width
+      if(canvas.height!==height)canvas.height=height
       gl.viewport(0,0,width,height)
       gl.uniform1f(aspect,ratio)
       gl.uniform3f(crop,Math.min(1,ratio/source),Math.min(1,source/ratio),mobile ? .78 : .5)

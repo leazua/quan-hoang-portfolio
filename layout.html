@@ -34,6 +34,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
 /* {{figtreeLicense}} */
 @font-face{font-family:Figtree;src:url("{{figtree-latin-400-normal.woff2}}") format("woff2");font-weight:400;font-display:swap}
 {{css}}
+.content-mist{--paper:url("{{midnight-ink-1774.webp}}")}
 </style>
 </head>
 <body>
@@ -45,8 +46,8 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
 <canvas id="cursor-trail" aria-hidden="true" hidden></canvas>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 20 4M4 4h16v16" stroke-width="1.9" fill="none"/></symbol>
- <linearGradient id="blue" x1="0" y1="1" x2="1" y2="0">
-  <stop stop-color="var(--blue-deep)"/><stop offset=".5" stop-color="var(--blue)"/><stop offset="1" stop-color="var(--blue-bright)"/>
+ <linearGradient id="blue" x1="0" y1=".68" x2="1" y2=".32">
+  <stop stop-color="var(--blue)"/><stop offset=".52" stop-color="var(--blue-mid)"/><stop offset="1" stop-color="var(--blue-bright)"/>
  </linearGradient>
 </svg>
 <a class="skip" href="#work">Skip to projects</a>
@@ -75,6 +76,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
    <defs>
     <clipPath id="outer"><rect x="-20" y="-30" width="470" height="410"/><rect x="850" y="-30" width="470" height="410"/></clipPath><clipPath id="inner"><rect x="450" y="-30" width="400" height="410"/></clipPath>
     <!-- WebKit can ignore a shared textLength across animated tspans. -->
+    <linearGradient id="typed-cursor" gradientUnits="userSpaceOnUse" x1="3" y1="299" x2="133" y2="251"><stop stop-color="var(--blue)"/><stop offset=".52" stop-color="var(--blue-mid)"/><stop offset="1" stop-color="var(--blue-bright)"/></linearGradient>
     <text id="glyph-q" x="-12" y="260" textLength="322" lengthAdjust="spacingAndGlyphs">Q</text>
     <text id="glyph-u" x="291.5" y="260" textLength="299" lengthAdjust="spacingAndGlyphs">U</text>
     <text id="glyph-a" x="572" y="260" textLength="299" lengthAdjust="spacingAndGlyphs">A</text>
@@ -82,7 +84,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
    </defs>
    <g class="solid"><use href="#glyph-q"/><use href="#glyph-u"/><use href="#glyph-a"/><use href="#glyph-n"/></g>
    <g class="line"><use href="#glyph-q"/><use href="#glyph-u"/><use href="#glyph-a"/><use href="#glyph-n"/></g>
-   <path class="type-caret" fill="url(#blue)" d="M0 260h136v30H0z"/>
+   <path class="type-caret" fill="url(#typed-cursor)" d="M0 260h136v30H0z"/>
   </svg>
  </h1>
  <div class="hero-foot">
@@ -91,9 +93,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
  </div>
 </header>
 <section class="statement" aria-labelledby="statement-title">
- <svg class="metric-grid" aria-hidden="true" viewBox="0 0 1600 600" preserveAspectRatio="none">
-  <path vector-effect="non-scaling-stroke" d="{{gridLines}}"/>
- </svg>
+ {{mist}}
  <h2 id="statement-title"><span>I overthink.</span> <span>So you don’t have to.</span></h2>
  <dl class="metrics" aria-label="Experience, projects and certificates">
   <div>
@@ -117,6 +117,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
 </div>
 <main>
  <section class="section about light" id="about">
+  {{mist}}
   <figure><img alt="QUAN smiling under a tree" loading="lazy" decoding="async" fetchpriority="low" src="{{quan-about.jpg}}"><figcaption class="micro">QUAN <span>Ho Chi Minh City</span></figcaption></figure>
   <div><h2><span class="type-text">About me</span><i aria-hidden="true">_</i></h2>
   <p class="intro">I’m Hoang Minh Quan. I want to use technology to make people’s lives a little easier.</p>
@@ -128,6 +129,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
   </div>
  </section>
  <section id="work" aria-labelledby="work-title">
+  {{mist}}
   <div class="band"><h2 id="work-title"><span>Selected work<svg viewBox="0 0 90 70" aria-hidden="true">
    <path fill="none" stroke="url(#blue) var(--accent)" stroke-width="9" d="M4 22C34 -6 56 36 86 8M4 42C34 14 56 56 86 28M4 62C34 34 56 76 86 48"/>
   </svg></span></h2></div>
@@ -140,16 +142,16 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
   </div>
  </section>
  <section class="section" id="experience">
+  {{mist}}
   <div class="section-title"><h2><span class="type-text">Experience</span><i aria-hidden="true">_</i></h2></div>
   <details name="experience"><summary><span>Gradion</span><span>Business &amp; Technology Intern</span><time>Oct 2026 – Dec 2026</time></summary>
    <div class="fold">
     <div class="body">
      <ul>
-      <li>Led fellow trainees on <strong>3 ongoing internal projects</strong> under the guidance of senior team members.</li>
-      <li>Led product discovery for an employee skills directory. Conducted <strong>6 internal user interviews</strong> and wrote a product requirements document (PRD) defining 3 search options and 5 filters to help project managers find employees with relevant skills from past projects.</li>
-      <li>Refined requirements with the client on 2 projects and wrote <strong>2 development proposals</strong>, one for Software Factory, an AI software delivery workflow, and one for a desktop app that brings Zalo and WhatsApp conversations into one place.</li>
-      <li>Documented <strong>26 user stories and 113 acceptance criteria</strong> across 3 projects and set up GitHub Projects to organize the backlog across 9 planned sprints.</li>
-      <li>Initiated and coordinated 6 Software Factory benchmark runs across 3 AI model configurations with developers. Recommended one configuration for simpler tasks after it passed <strong>5/5 acceptance checks</strong> on a dashboard task at <strong>58% lower model cost</strong> than another tested configuration.</li>
+      <li>Led fellow trainees across <strong>2 internal projects</strong> under senior guidance, helping ship Software Factory, an AI-assisted software delivery workflow, and leading product discovery for an employee skills directory.</li>
+      <li>Refined Software Factory requirements with the client and authored a development proposal. Documented <strong>17 user stories and 75 acceptance criteria</strong> across both projects and organized the product backlog using GitHub Projects.</li>
+      <li>Initiated and coordinated 6 Software Factory benchmark runs across 3 AI model configurations with developers. Recommended a configuration for simpler tasks after it passed <strong>5/5 acceptance checks</strong> on a dashboard task at <strong>58% lower model cost</strong> than another tested configuration.</li>
+      <li>Conducted <strong>6 internal user interviews</strong> for the employee skills directory and authored a PRD defining 3 search options and 5 filters to help project managers find employees with relevant skills from past projects.</li>
      </ul>
     </div>
    </div>
@@ -182,6 +184,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
   </details>
  </section>
  <section class="section light" id="awards">
+  {{mist}}
   <div class="section-title"><h2><span class="type-text">Awards</span><i aria-hidden="true">_</i></h2><a class="micro" target="_blank" rel="noopener noreferrer" href="{{profile}}details/honors/">View on LinkedIn {{arrow}}</a></div>
   <div class="gallery">
    <button data-photo="estagent"><img alt="Estagent team with the second place award" loading="lazy"><span>Estagent {{arrow}}</span><small>2nd · SEA × OpenAI Codex Hackathon · 2026</small></button>
@@ -194,6 +197,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
   <div class="milestones"><p><time>Feb 2026</time><span>MINUTE · 1st place in AI Product<small>SV.STARTUP UEH · Selected for the national round</small></span></p><p><time>Nov 2024</time><span>Building efficiency · Top 30<small>RMIT Hack-A-Venture · HVAC optimisation</small></span></p></div>
  </section>
  <section class="section" id="education" aria-labelledby="education-title">
+  {{mist}}
   <div class="section-title">
    <h2 id="education-title"><span class="type-text">Education</span><i aria-hidden="true">_</i></h2>
    <div class="school"><h3>RMIT University Vietnam</h3>Logistics &amp; Supply Chain Management<small>Sep 2023 – Present</small></div>
@@ -270,12 +274,14 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
   </details>
  </section>
  <section class="section certs light" id="credentials">
+  {{mist}}
   <div><h2><span class="type-text">Credentials</span><i aria-hidden="true">_</i></h2>
    <div class="cert-show">{{thumbnails}}</div>
   </div>
   <ol>{{badges}}</ol>
  </section>
  <section class="section" id="colleagues" aria-labelledby="colleagues-title" aria-roledescription="carousel">
+  {{mist}}
   <h2 class="micro" id="colleagues-title"><span class="type-text">Trusted by colleagues</span><i aria-hidden="true">_</i></h2>
   <div class="quotes" id="colleague-quotes">
    <figure>

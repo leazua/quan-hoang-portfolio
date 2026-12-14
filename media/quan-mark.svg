@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 108" fill="none" role="img" aria-label="QUAN">
  <defs>
-  <linearGradient id="arc" gradientUnits="userSpaceOnUse" x1="19" y1="91" x2="93" y2="12">
-   <stop stop-color="#0633c1"/><stop offset=".5" stop-color="#0054ef"/><stop offset="1" stop-color="#009cff"/>
+  <linearGradient id="arc" gradientUnits="userSpaceOnUse" x1="8" y1="73" x2="109" y2="36">
+   <stop stop-color="#156ff5"/><stop offset=".52" stop-color="#1a89ff"/><stop offset="1" stop-color="#1ba8ff"/>
   </linearGradient>
-  <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="56" y1="37" x2="90" y2="77">
-   <stop stop-color="#002481"/><stop offset=".64" stop-color="#0043db"/><stop offset="1" stop-color="#017efb"/>
+  <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="56" y1="32" x2="91" y2="76">
+   <stop stop-color="#156ff5"/><stop offset=".52" stop-color="#1a89ff"/><stop offset="1" stop-color="#1ba8ff"/>
   </linearGradient>
-  <linearGradient id="stroke" gradientUnits="userSpaceOnUse" x1="43" y1="62" x2="117" y2="104">
-   <stop stop-color="#13bcff"/><stop offset=".5" stop-color="#0071ff"/><stop offset="1" stop-color="#0036dd"/>
+  <linearGradient id="stroke" gradientUnits="userSpaceOnUse" x1="44" y1="60" x2="122" y2="105">
+   <stop stop-color="#1ba8ff"/><stop offset=".52" stop-color="#1a89ff"/><stop offset="1" stop-color="#156ff5"/>
   </linearGradient>
  </defs>
  <path fill="url(#arc)" d="M101 74A52 52 0 1 0 74 101L54 81A27 27 0 1 1 81 54Z"/>
