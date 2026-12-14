@@ -92,13 +92,13 @@ h1 .type-caret{
 main,footer{--pad:max(5vw,(100% - var(--content-width))/2)}
 h2{font-size:clamp(36px,6vw,72px);font-weight:500;letter-spacing:-.05em;line-height:1.08}
 #work{padding-top:clamp(44px,9vw,76px);background:var(--surface)}
-.band{overflow:hidden;margin-bottom:40px}
+.band{overflow:hidden;margin-bottom:48px}
 /* Wait for repeatAcross to set both values. WebKit can cache a zero-distance first lap. */
 .band h2{display:flex;width:max-content;white-space:nowrap;line-height:1;letter-spacing:-.06em;font-size:clamp(min(10.5vw,60px),8vw,96px);animation:work-scroll var(--lap) linear infinite}
 .band span{display:flex;flex:none;align-items:center;gap:.25em;padding-inline:.125em}
 .band svg{flex:none;width:.82em;height:auto}
 .band.paused h2{animation-play-state:paused}
-@media(min-width:1440px){.band{margin-bottom:64px}}
+@media(min-width:1440px){.band{margin-bottom:80px}}
 @keyframes work-scroll{to{transform:translateX(var(--shift))}}
 .affiliations{padding-block:clamp(80px,9vw,144px) clamp(72px,8vw,128px)}
 #affiliations-title{
