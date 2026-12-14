@@ -1,8 +1,9 @@
 *{box-sizing:border-box}
 :root{
  /* Q mark palette. Text on dark panels uses the brighter end of the arc. */
- --accent:#0084ff;--blue:#0054ef;--blue-shift:linear-gradient(to top right,#0633c1,var(--blue),#009cff);
- --blue-type:linear-gradient(70deg,var(--blue),#0071ff 52%,#009cff);
+ --accent:#168fff;--blue-deep:#1041cc;--blue:#0b64f4;--blue-mid:#0c7dff;--blue-bright:#0ba1ff;
+ --blue-shift:linear-gradient(to top right,var(--blue-deep),var(--blue),var(--blue-bright));
+ --blue-type:linear-gradient(70deg,var(--blue),var(--blue-mid) 52%,var(--blue-bright));
  --surface:#080808;--text:#f6f6f3;--copy:#bdbdbd;--muted:#aaa;--rule:#313131;
  --pad:5vw;--section-space:clamp(68px,7.5vw,116px);--quote-gap:clamp(24px,2vw,32px);
  --content-width:1296px;--body-size:clamp(16px,1.25vw,18px);--title-gap:clamp(32px,4vw,56px);
@@ -294,7 +295,7 @@ h2{font-size:clamp(36px,6vw,72px);font-weight:500;letter-spacing:-.05em;line-hei
 .section.light{
  color-scheme:light;
  --surface:#D8D8D8;--text:#101010;--copy:#343434;--muted:#555653;
- --rule:#b1b1b1;--accent:#0043db;
+ --rule:#b1b1b1;--accent:#064cdb;
 }
 .about,.certs{display:grid;grid-template-columns:4fr 5fr;gap:min(7vw,96px);align-items:start}
 .about img{width:100%;aspect-ratio:.87;object-fit:cover}
@@ -476,7 +477,7 @@ footer.section{
   #statement-title span+span,.metrics .amount>span:last-child,.contact h2 .highlight{
    background-image:var(--blue-type);background-clip:text;color:transparent
   }
-  .contact h2 .highlight{background-image:linear-gradient(70deg,#0071ff,#009cff)}
+  .contact h2 .highlight{background-image:linear-gradient(70deg,var(--blue-mid),var(--blue-bright))}
  }
 }
 .contact h2::after{content:"";display:inline-block;width:.46em;height:.075em;vertical-align:-.09em;background:var(--blue-shift)}
