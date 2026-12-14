@@ -8,7 +8,7 @@ if (webBuild) fs.mkdirSync(path.join(dist, 'media'), {recursive:true})
 const read = name => fs.readFileSync(path.join(__dirname,name),'utf8')
 const web = name => {
   const file = path.join(__dirname,'media',name)
-  const type = {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.webm':'video/webm'}[path.extname(name)]
+  const type = {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.webm':'video/webm','.woff2':'font/woff2'}[path.extname(name)]
   if (!type) throw Error('Unsupported media')
   const input = fs.readFileSync(file)
   const bytes = type === 'video/webm' ? require('./video.cjs')(input) : input
@@ -87,7 +87,8 @@ const badges=certs.map(([name,issuer,date,file])=>{
   return '<li>'+(file?certButton(file,text):text)+'<time>'+date+'</time></li>'
 }).join('')
 const mark = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(__dirname,'media','quan-mark.svg')).toString('base64')
-const data={mark,works,detail,thumbnails,badges,arrow,profile,css:read('style.css'),js:read('site.js')}
+const figtreeLicense=read('media/figtree-OFL.txt').trim()
+const data={mark,works,detail,thumbnails,badges,arrow,profile,figtreeLicense,css:read('style.css'),js:read('site.js')}
 const output=read('layout.html').replace(/\{\{([\w.-]+)\}\}/g,(_,key)=> data[key] ?? web(key))
 
 if (webBuild) {
