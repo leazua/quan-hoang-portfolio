@@ -44,7 +44,9 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
  </linearGradient>
 </svg>
 <a class="skip" href="#work">Skip to projects</a>
-<header id="top">
+<div class="opening" id="top">
+<div class="opening-frame">
+<header>
  <div id="texture" aria-hidden="true">
   <img src="{{flow-poster.webp}}" width="1024" height="640" alt="" fetchpriority="high">
   <video src="{{flow.mp4}}" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback></video>
@@ -53,8 +55,8 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
   <a class="mark" href="#top" aria-label="QUAN, home"><img alt="" src="{{mark}}" width="124" height="108"></a>
   <button class="menu" aria-expanded="false" aria-controls="nav">Menu <span aria-hidden="true">+</span></button>
   <nav id="nav" aria-label="Main">
-   <a href="#work">Work</a>
    <a href="#about">About</a>
+   <a href="#work">Work</a>
    <a href="#experience">Experience</a>
    <a href="#awards">Awards</a>
    <a href="#contact">Contact</a>
@@ -81,10 +83,45 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
  <div class="hero-foot">
   <div class="micro fields"><span>Product Owner</span><span>AI Products</span></div>
   <button class="motion" aria-label="Pause animations" title="Pause animations"><span></span></button>
-  <a class="pill" href="#work">Explore work {{arrow}}</a>
  </div>
 </header>
+<section class="statement" aria-labelledby="statement-title">
+ <svg class="metric-grid" aria-hidden="true" viewBox="0 0 1600 600" preserveAspectRatio="none">
+  <path vector-effect="non-scaling-stroke" d="{{gridLines}}"/>
+ </svg>
+ <h2 id="statement-title"><span>I overthink.</span> <span>So you don’t have to.</span></h2>
+ <dl class="metrics" aria-label="Experience, projects and certificates">
+  <div>
+   <dt><span>Year of</span> Experience</dt>
+   <dd class="amount">1<span>+</span></dd>
+   <dd>Across tech, insurance and mobility</dd>
+  </div>
+  <div>
+   <dt><span>Projects</span> Built</dt>
+   <dd class="amount">{{projectCount}}<span>+</span></dd>
+   <dd>AI built into every featured product</dd>
+  </div>
+  <div>
+   <dt><span>Certificates</span> Earned</dt>
+   <dd class="amount">{{certificateCount}}<span>+</span></dd>
+   <dd>In product, data analytics and English</dd>
+  </div>
+ </dl>
+</section>
+</div>
+</div>
 <main>
+ <section class="section about light" id="about">
+  <figure><img alt="QUAN smiling under a tree" src="{{quan-about.jpg}}" loading="lazy"><figcaption class="micro">QUAN <span>Ho Chi Minh City</span></figcaption></figure>
+  <div><h2><span class="type-text">About me</span><i aria-hidden="true">_</i></h2>
+  <p class="intro">I’m Hoang Minh Quan. I want to use technology to make people’s lives a little easier.</p>
+  <p>My journey into product started while I was studying logistics at RMIT Vietnam. I joined hackathons out of curiosity and discovered how much I enjoyed working with others to turn ideas into something people could use.</p>
+  <p>What stayed with me after each competition was a simple question. Would what we built actually make a difference in someone’s life?</p>
+  <p>That curiosity led me to explore product management through courses, internships and hands-on projects. Along the way, I learned to listen to people, understand their everyday struggles and build solutions around their needs.</p>
+  <p>Today, my goal is to become a product manager who brings technology closer to people and makes their everyday lives a little better.</p>
+  <a class="under" href="{{profile}}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn {{arrow}}</a>
+  </div>
+ </section>
  <section id="work" aria-labelledby="work-title">
   <div class="band"><h2 id="work-title"><span>Selected work<svg viewBox="0 0 90 70" aria-hidden="true">
    <path fill="none" stroke="url(#work-wave)" stroke-width="9" d="M4 22C34 -6 56 36 86 8M4 42C34 14 56 56 86 28M4 62C34 34 56 76 86 48"/>
@@ -95,17 +132,6 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
    <div class="logo-window">
     <div class="logo-track"><ul role="list">{{logos}}</ul></div>
    </div>
-  </div>
- </section>
- <section class="section about light" id="about">
-  <figure><img alt="QUAN smiling under a tree" src="{{quan-about.jpg}}" loading="lazy"><figcaption class="micro">QUAN <span>Ho Chi Minh City</span></figcaption></figure>
-  <div><h2><span class="type-text">About me</span><i aria-hidden="true">_</i></h2>
-  <p class="intro">I’m Hoang Minh Quan. I want to use technology to make people’s lives a little easier.</p>
-  <p>My journey into product started while I was studying logistics at RMIT Vietnam. I joined hackathons out of curiosity and discovered how much I enjoyed working with others to turn ideas into something people could use.</p>
-  <p>What stayed with me after each competition was a simple question. Would what we built actually make a difference in someone’s life?</p>
-  <p>That curiosity led me to explore product management through courses, internships and hands-on projects. Along the way, I learned to listen to people, understand their everyday struggles and build solutions around their needs.</p>
-  <p>Today, my goal is to become a product manager who brings technology closer to people and makes their everyday lives a little better.</p>
-  <a class="under" href="{{profile}}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn {{arrow}}</a>
   </div>
  </section>
  <section class="section" id="experience">

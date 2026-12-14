@@ -372,6 +372,62 @@ function setWaterMotion(on){
     water.pause()
   }else if(water.paused)playWater()
 }
+// Keep one native scroll path in both directions, including touch and anchor navigation.
+function setupOpening(){
+  const root=$('.opening'), frame=$('.opening-frame'), hero=$('header')
+  const panel=$('.statement')
+  const lines=panel.querySelectorAll('h2 span'), columns=panel.querySelectorAll('.metrics>div')
+  let distance=0, radius=0, pending=0, previous=-1
+  function draw(){
+    pending=0
+    if(!distance)return
+    const progress=Math.min(1,Math.max(0,scrollY/distance))
+    if(progress===previous)return
+    previous=progress
+    function phase(start,end){
+      const t=Math.min(1,Math.max(0,(progress-start)/(end-start)))
+      return t*t*(3-2*t)
+    }
+    const circle=Math.min(1,progress/.36)
+    panel.style.setProperty('--radius',radius*circle*(1.35-.35*circle)+'px')
+    lines.forEach((line,i)=>line.style.setProperty('--line',phase(.23+i*.05,.38+i*.05)))
+    panel.style.setProperty('--lift',phase(.56,.86))
+    columns.forEach((col,i)=>col.style.setProperty('--show',phase(.64+i*.042,.84+i*.042)))
+    const covered=circle===1
+    if(hero.inert!==covered){
+      hero.inert=covered
+      setWaterMotion(animate && !covered && visible && !document.hidden)
+    }
+  }
+  function measure(){
+    const enabled=animate && !reduced.matches && hero.offsetHeight<=innerHeight+1
+    root.classList.toggle('scrub',enabled)
+    distance=enabled ? root.offsetHeight-frame.offsetHeight : 0
+    previous=-1
+    if(!distance){
+      hero.inert=false
+      return
+    }
+    // Expand from the motion control, ignoring the footer's entrance transform.
+    const foot=motion.parentElement
+    const x=foot.offsetLeft+motion.offsetLeft+motion.offsetWidth/2
+    const y=foot.offsetTop+motion.offsetTop+motion.offsetHeight/2
+    radius=Math.hypot(Math.max(x,frame.offsetWidth-x),Math.max(y,frame.offsetHeight-y))+2
+    panel.style.setProperty('--cx',x+'px')
+    panel.style.setProperty('--cy',y+'px')
+    draw()
+  }
+  const size=new ResizeObserver(measure)
+  size.observe(hero)
+  size.observe(motion)
+  window.addEventListener('scroll',()=>{
+    if(distance && !pending)pending=requestAnimationFrame(draw)
+  },{passive:true})
+  window.addEventListener('pageshow',measure)
+  measure()
+  return measure
+}
+const measureOpening=setupOpening()
 function updateMotion(){
   const label=animate?'Pause animations':'Play animations'
   if(!animate){
@@ -384,10 +440,16 @@ function updateMotion(){
   motion.title=label
   motion.setAttribute('aria-label',label)
   motion.classList.toggle('paused',!animate)
-  setWaterMotion(animate && visible && !document.hidden)
+  setWaterMotion(animate && !texture.closest('header').inert && visible && !document.hidden)
 }
-motion.onclick=()=>{animate=!animate;setQuoteMotion(animate);updateMotion()}
-reduced.addEventListener('change',()=>{animate=!reduced.matches;setQuoteMotion(animate);updateMotion()})
+function changeMotion(on){
+  animate=on
+  measureOpening()
+  setQuoteMotion(on)
+  updateMotion()
+}
+motion.onclick=()=>changeMotion(!animate)
+reduced.addEventListener('change',()=>changeMotion(!reduced.matches))
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;updateMotion()}).observe(texture)
 document.addEventListener('visibilitychange',updateMotion)
 updateMotion()

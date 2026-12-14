@@ -145,7 +145,15 @@ const badges=certs.map(([name,issuer,date,file])=>{
 const mark = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(__dirname,'media','quan-mark.svg')).toString('base64')
 const figtreeLicense=read('media/figtree-OFL.txt').trim()
 const js=read('ink.js')+'\n'+read('site.js')
-const data={mark,works,logos,detail,thumbnails,badges,arrow,closeIcon,profile,figtreeLicense,css:read('style.css'),js}
+// Project equally spaced grid lines towards a vanishing point just above the viewBox.
+const gridLines=[
+  ...Array.from({length:91},(_,i)=>'M800 -90L'+(800+(i-45)*112)+' 600'),
+  ...Array.from({length:38},(_,i)=>'M0 '+(690/(1+i*.14)-90).toFixed(2)+'H1600')
+].join('')
+// Total across the CV, including projects outside Selected Work.
+const projectCount=10
+const data={mark,works,logos,detail,thumbnails,badges,arrow,closeIcon,profile,figtreeLicense,css:read('style.css'),js,
+  gridLines,projectCount,certificateCount:certs.length}
 const output=read('layout.html').replace(/\{\{([\w.-]+)\}\}/g,(_,key)=> data[key] ?? web(key))
 
 if (webBuild) {
