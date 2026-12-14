@@ -230,6 +230,34 @@ footer.section{
   radial-gradient(ellipse 49% 43% at 78% 58%,#005dc326,transparent),
   var(--surface)
 }
+/* Stagger the violet washes behind the blue pointer light. */
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+ #contact::before,#contact::after{
+  content:"";position:absolute;inset:8% -12%;z-index:-2;pointer-events:none;
+  animation:contact-fall 7.5s linear infinite;
+ }
+ #contact::before{
+  background:
+   radial-gradient(ellipse 39% 42% at 23% 42%,#a36cda42,transparent),
+   radial-gradient(ellipse 36% 40% at 80% 61%,#9457c639,transparent);
+ }
+ #contact::after{
+  background:
+   radial-gradient(ellipse 37% 39% at 28% 56%,#874bce39,transparent),
+   radial-gradient(ellipse 34% 41% at 73% 43%,#8c85ed30,transparent);
+  animation-delay:-3.75s;
+ }
+ header:has(.motion.paused) ~ #contact::before,
+ header:has(.motion.paused) ~ #contact::after{animation-play-state:paused}
+}
+@keyframes contact-fall{
+ 0%{transform:translate(-9%,-96%) rotate(-4deg);opacity:0}
+ 18%{transform:translate(-6%,-60%) rotate(-2deg);opacity:.85}
+ 38%{transform:translate(3%,-24%) rotate(2deg);opacity:1}
+ 57%{transform:translate(8%,10%) rotate(4deg) scale(1.06);opacity:1}
+ 78%{transform:translate(4%,51%) rotate(1deg);opacity:.9}
+ 100%{transform:translate(-7%,96%) rotate(-4deg);opacity:0}
+}
 #contact .contact-light{
  position:absolute;top:0;left:0;z-index:-1;pointer-events:none;
  width:clamp(420px,60vw,880px);aspect-ratio:1.42;
