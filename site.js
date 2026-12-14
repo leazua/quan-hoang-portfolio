@@ -1,4 +1,20 @@
 const $=selector=>document.querySelector(selector)
+const mobileLayout=matchMedia('(max-width:800px)')
+// Some mobile browsers resize the layout viewport as their toolbars slide.
+// Keep the original hero and card heights until the layout width changes.
+let measuredWidth
+function measureMobileHeight(){
+  if(innerWidth===measuredWidth)return
+  measuredWidth=innerWidth
+  const root=document.documentElement
+  root.style.removeProperty('--mobile-height')
+  if(!mobileLayout.matches)return
+  const height=Math.min(innerHeight,$('header').getBoundingClientRect().height)
+  if(height>0)root.style.setProperty('--mobile-height',height+'px')
+}
+measureMobileHeight()
+window.addEventListener('resize',measureMobileHeight)
+
 const fitTitle=()=>{
   const rect=$('.portrait').getBoundingClientRect(),title=$('h1').getBoundingClientRect()
   const start=(rect.left-title.left)*1300/title.width
@@ -23,7 +39,7 @@ document.addEventListener('click',e=>{if(nav.classList.contains('open') && !menu
 document.addEventListener('focusin',e=>{
   if(nav.classList.contains('open') && !menu.contains(e.target) && !nav.contains(e.target))setMenu(false)
 })
-matchMedia('(max-width:800px)').addEventListener('change',()=>setMenu(false))
+mobileLayout.addEventListener('change',()=>setMenu(false))
 document.addEventListener('keydown',e=>{if(e.key==='Escape' && nav.classList.contains('open')){setMenu(false);menu.focus()}})
 const band=$('.band'), track=$('#work-title'), unit=track.firstElementChild
 function fitWorkTitle(){
@@ -461,7 +477,7 @@ function setupSmoothScroll(){
     steps.length=0
   }
   function enabled(){
-    return animate && !reduced.matches && !viewer.open && !box.open
+    return !mobileLayout.matches && animate && !reduced.matches && !viewer.open && !box.open
   }
   function draw(now){
     if(!enabled())return stop()

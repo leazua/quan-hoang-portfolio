@@ -244,7 +244,9 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
  .body{margin-right:2%}summary{grid-template-columns:27% 1fr auto 26px;gap:14px}.body{margin-left:calc(27% + 14px)}
 }
 @media(max-width:800px){
- :root{--width:min(45vw,40svh);--mid:46%}h1{left:53.5%}
+ :root{--mobile-height:100svh;--width:min(45vw,var(--mobile-height)*.4);--mid:46%}
+ header{height:var(--mobile-height)}
+ h1{left:53.5%;width:min(68vw,var(--mobile-height)*1.2)}
  .menu{display:flex;align-items:center;text-transform:uppercase;gap:8px}.menu span{color:var(--accent);font-size:20px;line-height:1}
  .topline{align-items:center;gap:22px}.topline nav{display:none;top:135%;left:auto;right:0;padding:24px 32px;background:#111;border:1px solid #414141;border-radius:12px;font-size:19px;line-height:2.15}
  .topline nav.open{display:grid}.social{margin-left:auto}.motion{left:53%}
@@ -255,16 +257,16 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
  .section-title.micro{flex-direction:row}.body{margin:0 0 30px}
  summary{grid-template-columns:1fr auto;gap:5px 12px}summary span:nth-child(2),summary time{grid-column:1}summary:after{grid-column:2;grid-row:1/3}
  summary small{display:inline;font-size:13px}summary span:nth-child(2){color:#ccc}summary time{margin-top:0}
- .project{border-radius:14px}.prize{margin-top:28px}
+ .project{height:calc(var(--mobile-height)*.76);border-radius:14px}.prize{margin-top:28px}
  .milestones{grid-template-columns:1fr;gap:24px;margin-top:42px}.milestones p{gap:25px;font-size:18px}
 }
 @media(max-width:600px){
- :root{--width:min(53vw,34.5svh);--mid:44%}
+ :root{--width:min(53vw,var(--mobile-height)*.345);--mid:44%}
  header{min-height:580px}.mark{width:34px}.topline{top:4%}.portrait{height:calc(var(--photo-height)*1.18)}
  .portrait img{object-position:53% 50%}
  h1{width:78vw;left:54.2%;top:calc(var(--mid) + var(--photo-height)*.17)}h1 .line{stroke:#ffffffc9;stroke-width:1.05;fill:#ffffff0a}
  .hero-foot{bottom:6%;align-items:end}.hero-foot .pill{min-height:41px;padding:0 15px;font-size:11px;gap:8px}.motion{top:-62px;left:auto;right:0;transform:none;width:34px;height:34px}.fields span:first-child{color:var(--accent)}
- .project{height:82svh;min-height:570px;padding:24px 20px}.project:after{background:linear-gradient(#0008,transparent 19%,#0006 32%,#000d 61%,#050505 100%)}
+ .project{height:calc(var(--mobile-height)*.82);min-height:570px;padding:24px 20px}.project:after{background:linear-gradient(#0008,transparent 19%,#0006 32%,#000d 61%,#050505 100%)}
  .scene{height:62%;object-position:65% center}.meetmate .scene{object-position:50% 33%}
  .project h3{font-size:clamp(34px,9.75vw,40px);margin:.16em 0 .24em -.05em}
  .role{font-size:11px}
@@ -313,7 +315,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
  .sundew .prize{margin-top:20px}
 }
 @media(max-width:600px){
- :is(.estagent,.sundew,.greenflow).project{height:clamp(630px,82svh,780px);min-height:630px}
+ :is(.estagent,.sundew,.greenflow).project{height:clamp(630px,var(--mobile-height)*.82,780px);min-height:630px}
  .estagent .scene{height:min(51%,71vw);top:clamp(12px,calc(25% - 32vw),46px);mask-image:linear-gradient(transparent,black 12%,black 80%,transparent)}
  .sundew .actions{gap:6px}
  .sundew .actions>*{padding:0 8px;font-size:10px;gap:4px}
