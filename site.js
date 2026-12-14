@@ -12,7 +12,7 @@ const fitTitle=()=>{
 }
 new ResizeObserver(fitTitle).observe($('header'))
 fitTitle()
-const nav=$('#nav'), menu=$('.menu'), movie=$('#texture'), motion=$('.motion')
+const nav=$('#nav'), menu=$('.menu'), texture=$('#texture'), motion=$('.motion')
 function setMenu(on){
   nav.classList.toggle('open',on)
   menu.setAttribute('aria-expanded',String(on))
@@ -218,6 +218,95 @@ function setupQuotes(){
   return on=>{playing=on;move=null;position=active;draw();sync()}
 }
 const setQuoteMotion=setupQuotes()
+// Only the canvas is on the page. Browser video overlays stay off the artwork.
+function setupWater(canvas){
+  const ctx=canvas.getContext('2d',{alpha:false})
+  if(!ctx)return ()=>{}
+  // flow.webm starts with two black frames and recording gaps up to 1.38s.
+  const start=1.5, fade=1.4
+  let running=false, blending=false, frame=0
+  const ready=v=>v.readyState>=2 && !v.seeking && v.currentTime>=start
+  function play(v){
+    v.play().catch(()=>{}) // Leave the last frame visible if autoplay is blocked.
+  }
+  function draw(){
+    if(!ready(current))return
+    // Defer the second decoder until the first one is moving.
+    if(running && !next && current.currentTime>start+.5)next=createClip()
+    if(running && !blending && current.duration-current.currentTime<=fade+.2 && next && ready(next)){
+      blending=true
+      play(next)
+    }
+    // Follow the incoming clip's media clock so pausing also freezes the mix.
+    const t=blending ? Math.min(1,Math.max(0,(next.currentTime-start)/fade)) : 0
+    if(t===1){
+      const previous=current
+      current=next
+      next=previous
+      blending=false
+      next.pause()
+      next.currentTime=start
+    }
+    ctx.drawImage(current,0,0)
+    if(blending && t>0){
+      ctx.globalAlpha=t*t*(3-2*t)
+      ctx.drawImage(next,0,0)
+      ctx.globalAlpha=1
+    }
+  }
+  function createClip(){
+    const v=document.createElement('video')
+    v.muted=true
+    v.playsInline=true
+    v.disablePictureInPicture=true
+    v.disableRemotePlayback=true
+    v.preload='auto'
+    v.onloadedmetadata=()=>{v.currentTime=start}
+    v.onseeked=()=>{
+      draw()
+      // Let the first still reach the screen before advancing its clock.
+      if(v===current && running && v.paused)requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(running && v===current && v.paused)play(v)
+      }))
+    }
+    v.onended=()=>{
+      // Some devices only allow one video to play at a time.
+      if(running && v===current && blending && next.paused)play(next)
+    }
+    if(v.requestVideoFrameCallback){
+      const present=()=>{
+        if(running && v===(blending ? next : current))draw()
+        v.requestVideoFrameCallback(present)
+      }
+      v.requestVideoFrameCallback(present)
+    }
+    v.src=canvas.dataset.src
+    return v
+  }
+  let current=createClip(),next=null
+  let lastDraw=0
+  function tick(now){
+    if(now-lastDraw>=1000/30){
+      draw()
+      lastDraw=now
+    }
+    frame=requestAnimationFrame(tick)
+  }
+  return on=>{
+    if(on===running)return
+    running=on
+    if(on){
+      if(ready(current) && !current.ended)play(current)
+      if(blending)play(next)
+      if(!current.requestVideoFrameCallback)frame=requestAnimationFrame(tick)
+    }else{
+      cancelAnimationFrame(frame)
+      current.pause()
+      next?.pause()
+    }
+  }
+}
+const setWaterMotion=setupWater(texture)
 function updateMotion(){
   const label=animate?'Pause animations':'Play animations'
   if(!animate)clearCursorTrail()
@@ -225,12 +314,12 @@ function updateMotion(){
   motion.title=label
   motion.setAttribute('aria-label',label)
   motion.classList.toggle('paused',!animate)
-  if(animate&&visible)movie.play().catch(()=>{}) // Keep the title moving if the browser blocks video autoplay.
-  else movie.pause()
+  setWaterMotion(animate && visible && !document.hidden)
 }
 motion.onclick=()=>{animate=!animate;setQuoteMotion(animate);updateMotion()}
 reduced.addEventListener('change',()=>{animate=!reduced.matches;setQuoteMotion(animate);updateMotion()})
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;updateMotion()}).observe(movie)
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;updateMotion()}).observe(texture)
+document.addEventListener('visibilitychange',updateMotion)
 updateMotion()
 
 // Keep the selected title visible as a longer panel above it folds away.

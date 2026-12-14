@@ -15,7 +15,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 h1,h2,h3,h4,p,figure,ol{margin:0}img,video{display:block;max-width:100%}svg{display:block}.icon{width:1em;height:1em;display:inline-block;vertical-align:-.12em;flex-shrink:0}.defs{position:absolute;width:0;height:0}.skip{position:fixed;left:8px;top:-500px;background:black;color:white;padding:14px;z-index:20}.skip:focus{top:8px}
 .micro,.pill,.ghost,.read,figcaption,caption{text-transform:uppercase;font-size:12px;font-weight:600;line-height:1.42;letter-spacing:.015em}
 header{position:relative;isolation:isolate;height:100svh;min-height:600px;overflow:hidden;background:#030303}
-#texture{position:absolute;z-index:-3;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28;filter:grayscale(1)}
+#texture{position:absolute;z-index:-3;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28;filter:grayscale(1);pointer-events:none}
 header:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 65%,#080808);z-index:-2}
 .topline,.hero-foot{position:absolute;left:var(--pad);right:var(--pad);display:flex;align-items:flex-start;justify-content:space-between;z-index:3}
 .topline{top:4.7%;line-height:1.52}.mark{width:clamp(38px,3.4vw,66px);color:var(--accent)}.mark img{width:100%;height:auto;transition:filter .2s}.mark:hover img{filter:brightness(1.35)}
