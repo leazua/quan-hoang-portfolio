@@ -1,0 +1,414 @@
+const $=selector=>document.querySelector(selector)
+const fitTitle=()=>{
+  const rect=$('.portrait').getBoundingClientRect(),title=$('h1').getBoundingClientRect()
+  const start=(rect.left-title.left)*1300/title.width
+  const end=(rect.right-title.left)*1300/title.width
+  const [left,right]=document.querySelectorAll('#outer rect'),middle=$('#inner rect')
+  left.setAttribute('width',start+20)
+  right.setAttribute('x',end)
+  right.setAttribute('width',1320-end)
+  middle.setAttribute('x',start)
+  middle.setAttribute('width',end-start)
+}
+new ResizeObserver(fitTitle).observe($('header'))
+fitTitle()
+const nav=$('#nav'), menu=$('.menu'), movie=$('#texture'), motion=$('.motion')
+function setMenu(on){
+  nav.classList.toggle('open',on)
+  menu.setAttribute('aria-expanded',String(on))
+  menu.querySelector('span').textContent=on?'−':'+'
+}
+menu.onclick=()=>setMenu(!nav.classList.contains('open'))
+document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape' && nav.classList.contains('open')){setMenu(false);menu.focus()}})
+const band=$('.band'), track=$('#work-title'), unit=track.firstElementChild
+function fitWorkTitle(){
+  const width=unit.getBoundingClientRect().width
+  if(!width)return
+  // Leave one extra repeat beyond the viewport for a seamless 50 px/s loop.
+  const count=1+Math.ceil(band.clientWidth/width)
+  while(track.childElementCount<count){
+    const copy=unit.cloneNode(true)
+    copy.setAttribute('aria-hidden','true')
+    track.append(copy)
+  }
+  while(track.childElementCount>count)track.lastElementChild.remove()
+  track.style.setProperty('--shift',-width+'px')
+  track.style.setProperty('--lap',width/50+'s')
+}
+const bandSize=new ResizeObserver(fitWorkTitle)
+bandSize.observe(band)
+bandSize.observe(unit)
+fitWorkTitle()
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let animate=!reduced.matches, visible=true
+function setupCursorTrail(canvas){
+  const ctx=canvas.getContext('2d')
+  if(!ctx)return ()=>{}
+  const points=[], ripples=[]
+  const trailSamples=12, trailLife=180, rippleLife=280
+  let frame=0
+  function clear(){
+    cancelAnimationFrame(frame)
+    frame=0
+    points.length=ripples.length=0
+    canvas.hidden=true
+  }
+  function schedule(){
+    if(frame)return
+    if(canvas.hidden){
+      canvas.hidden=false
+      const ratio=Math.min(devicePixelRatio,2)
+      const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio)
+      if(canvas.width!==w || canvas.height!==h){
+        canvas.width=w
+        canvas.height=h
+      }
+      ctx.setTransform(ratio,0,0,ratio,0,0)
+      ctx.lineCap=ctx.lineJoin='round'
+    }
+    frame=requestAnimationFrame(draw)
+  }
+  function draw(now){
+    frame=0
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    const head=points[points.length-1]
+    if(head && now-head.time>=trailLife)points.length=0
+    while(ripples.length && now-ripples[0].time>=rippleLife)ripples.shift()
+    if(points.length>1){
+      // Preserve the full path so faster sweeps leave a longer streak.
+      const tail=points[0]
+      const ink=ctx.createLinearGradient(tail.x,tail.y,head.x,head.y)
+      ink.addColorStop(0,'black')
+      ink.addColorStop(1,'white')
+      ctx.beginPath()
+      ctx.moveTo(tail.x,tail.y)
+      for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y)
+      ctx.globalAlpha=Math.min(1,(trailLife-(now-head.time))/120)
+      ctx.strokeStyle=ink
+      ctx.lineWidth=3
+      ctx.stroke()
+    }
+    for(const ring of ripples){
+      const remaining=1-Math.max(0,now-ring.time)/rippleLife
+      ctx.beginPath()
+      ctx.arc(ring.x,ring.y,50-47*remaining**2,0,Math.PI*2)
+      ctx.globalAlpha=remaining
+      ctx.strokeStyle='white'
+      ctx.lineWidth=2
+      ctx.stroke()
+    }
+    if(points.length>1 || ripples.length)schedule()
+    else canvas.hidden=true
+  }
+  function enabled(e){
+    return animate && !e.target.closest?.('dialog') &&
+      (!e.pointerType || e.pointerType==='mouse') && !e.sourceCapabilities?.firesTouchEvents
+  }
+  window.addEventListener('pointermove',e=>{
+    if(!enabled(e))return
+    const time=performance.now()
+    if(points.length && time-points[points.length-1].time>trailLife)points.length=0
+    points.push({x:e.clientX,y:e.clientY,time})
+    if(points.length>trailSamples)points.shift()
+    if(points.length>1)schedule()
+  },{passive:true})
+  window.addEventListener('pointerdown',e=>{
+    if(e.button!==0 || !enabled(e))return
+    ripples.push({x:e.clientX,y:e.clientY,time:performance.now()})
+    schedule()
+  },{passive:true})
+  document.documentElement.addEventListener('pointerleave',clear)
+  window.addEventListener('resize',clear)
+  window.addEventListener('blur',clear)
+  document.addEventListener('visibilitychange',clear)
+  return clear
+}
+const clearCursorTrail=setupCursorTrail($('#cursor-trail'))
+function setupQuotes(){
+  const rail=$('.quotes'), controls=$('.quote-controls'), toggle=$('.quote-motion')
+  const quotes=[...rail.children], count=quotes.length
+  const wrap=n=>(n%count+count)%count
+  let position=0, active=-1, frame=0, last=0, move=null, inView=false, playing=animate
+
+  // A second set lets each card wrap only when it is fully off screen.
+  const dots=quotes.map((quote,i)=>{
+    const copy=quote.cloneNode(true)
+    copy.setAttribute('aria-hidden','true')
+    rail.append(copy)
+    const dot=document.createElement('button')
+    dot.type='button'
+    dot.setAttribute('aria-label','Show quote from '+quote.querySelector('span').firstChild.textContent)
+    dot.onclick=()=>go(i)
+    $('.quote-dots').append(dot)
+    return dot
+  })
+  const cards=[...rail.children]
+  rail.classList.add('sliding')
+  controls.hidden=false
+  function draw(){
+    const total=cards.length
+    cards.forEach((card,i)=>{
+      const offset=(i-position+total+count)%total-count
+      card.style.transform='translateX(calc((100% + var(--card-gap)) * '+offset+'))'
+      card.classList.toggle('current',Math.abs(offset)<=.55)
+    })
+    const index=wrap(Math.round(position))
+    if(index!==active){
+      dots.forEach((dot,i)=>dot.setAttribute('aria-current',String(i===index)))
+      active=index
+    }
+  }
+  function tick(now){
+    frame=0
+    const elapsed=last?Math.min(now-last,64):0
+    last=now
+    if(move){
+      const t=Math.max(0,Math.min(1,(now-move.start)/550))
+      position=move.from+(move.to-move.from)*(1-(1-t)**3)
+      if(t===1)move=null
+    }else{
+      // Slow over the centre for reading, then glide to the next colleague.
+      position+=elapsed*(1-.78*Math.cos(position*2*Math.PI))/12000
+    }
+    position=(position+cards.length)%cards.length
+    draw()
+    if(playing||move)frame=requestAnimationFrame(tick)
+  }
+  function sync(){
+    cancelAnimationFrame(frame)
+    last=0
+    toggle.classList.toggle('paused',!playing)
+    toggle.setAttribute('aria-label',playing?'Pause quotes':'Play quotes')
+    if(inView&&(playing||move))frame=requestAnimationFrame(tick)
+  }
+  function go(index){
+    const delta=wrap(index-position+count/2)-count/2
+    if(reduced.matches){
+      position=wrap(index)
+      draw()
+    }else{
+      move={from:position,to:position+delta,start:performance.now()}
+    }
+    sync()
+  }
+  for(const button of controls.querySelectorAll('[data-step]')){
+    button.onclick=()=>go(active+Number(button.dataset.step))
+  }
+  toggle.onclick=()=>{
+    playing=!playing
+    if(playing)sync()
+    else go(active)
+  }
+  let start
+  rail.addEventListener('touchstart',e=>{start=e.touches[0]},{passive:true})
+  rail.addEventListener('touchend',e=>{
+    if(!start)return
+    const dx=e.changedTouches[0].clientX-start.clientX
+    if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-start.clientY))go(active-Math.sign(dx))
+    start=null
+  },{passive:true})
+  new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;sync()}).observe(rail)
+  draw()
+  sync()
+  return on=>{playing=on;move=null;position=active;draw();sync()}
+}
+const setQuoteMotion=setupQuotes()
+function updateMotion(){
+  const label=animate?'Pause animations':'Play animations'
+  if(!animate)clearCursorTrail()
+  band.classList.toggle('paused',!animate)
+  motion.title=label
+  motion.setAttribute('aria-label',label)
+  motion.classList.toggle('paused',!animate)
+  if(animate&&visible)movie.play().catch(()=>{}) // Keep the title moving if the browser blocks video autoplay.
+  else movie.pause()
+}
+motion.onclick=()=>{animate=!animate;setQuoteMotion(animate);updateMotion()}
+reduced.addEventListener('change',()=>{animate=!reduced.matches;setQuoteMotion(animate);updateMotion()})
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;updateMotion()}).observe(movie)
+updateMotion()
+
+// Keep the selected title visible as a longer panel above it folds away.
+// Follow the actual layout so reversing a transition never leaves a pending scroll.
+for(const group of document.querySelectorAll('#experience, #education')){
+  const rows=[...group.querySelectorAll('details')]
+  rows.forEach((row,index)=>{
+    const title=row.querySelector('summary')
+    title.addEventListener('click',()=>{
+      if(row.open || !index)return
+      const above=rows.slice(0,index).filter(el=>el.open || el.offsetHeight>el.firstElementChild.offsetHeight+2)
+      if(!above.length)return
+      let lastScroll=window.scrollY
+      function followTitle(){
+        if(!row.open || Math.abs(window.scrollY-lastScroll)>1)return
+        const top=title.getBoundingClientRect().top
+        if(top<16){
+          window.scrollBy({top:top-16,behavior:'instant'})
+          lastScroll=window.scrollY
+        }
+        if(above.some(el=>!el.open && el.offsetHeight>el.firstElementChild.offsetHeight+2)){
+          requestAnimationFrame(followTitle)
+        }
+      }
+      requestAnimationFrame(followTitle)
+    })
+  })
+}
+
+const viewer=$('#viewer'),box=$('#lightbox'),content=$('#content')
+const sources={}
+for(const item of document.querySelectorAll('.gallery button, .cert-show button, .study button[data-photo]')){
+  const img=item.querySelector('img'),slug=item.dataset.photo
+  const proof=$('#case-'+slug)?.content.querySelector('.proof img') || (slug==='vnpt'?$('.meetmate .scene'):null)
+  if(proof)img.src=proof.hasAttribute('data-cover')?$('.project.'+slug+' .scene').src:proof.src
+  const caption=item.closest('figure')?.querySelector('figcaption') || item.querySelector('small')
+  sources[slug]={src:img.src,alt:img.alt,caption:item.closest('.cert-show')?img.alt:caption.textContent}
+}
+function selectPart(btn){
+  if(!btn || btn.getAttribute('aria-pressed')==='true')return
+  const series=btn.closest('.series')
+  for(const part of series.querySelectorAll('[data-part]')){
+    part.setAttribute('aria-pressed',String(part===btn))
+  }
+  const player=document.createElement('iframe')
+  player.title=content.querySelector('h2').textContent.replace('_','')+' · Part '+btn.dataset.part
+  player.allow='fullscreen; autoplay; encrypted-media; picture-in-picture'
+  player.allowFullscreen=true
+  player.referrerPolicy='no-referrer'
+  player.src=btn.dataset.src
+  series.querySelector('.player').replaceChildren(player)
+}
+function showDialog(dialog){
+  if(dialog.open)return
+  // Cancel any native anchor scroll before locking the page behind the dialog.
+  window.scrollTo({top:window.scrollY,behavior:'instant'})
+  dialog.showModal()
+}
+function openCase(slug,autoplay){
+  const template=$('#case-'+slug)
+  if(!template)return
+  content.querySelector('video')?.pause()
+  content.replaceChildren(template.content.cloneNode(true))
+  const cover=content.querySelector('img[data-cover]')
+  if(cover)cover.src=sources[slug].src
+  if(autoplay && content.querySelector('.recording')){
+    content.querySelector('.meta').after(content.querySelector('.recording'))
+    content.querySelector('.actions [data-watch]')?.remove()
+  }
+  showDialog(viewer)
+  viewer.scrollTop=0
+  viewer.querySelector('.close').focus({preventScroll:true})
+  if(autoplay){
+    content.querySelector('video')?.play().catch(()=>{})
+    selectPart(content.querySelector('[data-part]'))
+  }
+}
+const zoom=box.querySelector('.zoom'),pan=box.querySelector('.pan')
+function zoomImage(on){
+  box.classList.toggle('enlarged',on)
+  zoom.setAttribute('aria-pressed',String(on))
+  zoom.textContent=on?'Fit image −':'Zoom in +'
+  pan.scrollTo(0,0)
+}
+zoom.onclick=()=>zoomImage(!box.classList.contains('enlarged'))
+function showPhoto({src,alt,caption}){
+  zoomImage(false)
+  const img=box.querySelector('img')
+  img.src=src;img.alt=alt
+  box.querySelector('figcaption').textContent=caption
+  content.querySelector('video')?.pause()
+  showDialog(box)
+}
+document.addEventListener('click',event=>{
+  const btn=event.target.closest('button')
+  if(!btn)return
+  if(btn.dataset.open)openCase(btn.dataset.open,btn.hasAttribute('data-play'))
+  else if(btn.dataset.part)selectPart(btn)
+  else if(btn.hasAttribute('data-watch')){
+    const part=content.querySelector('[data-part][aria-pressed="true"]') || content.querySelector('[data-part]')
+    selectPart(part)
+    part.focus({preventScroll:true})
+    part.closest('.series').scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'})
+  }
+  else if(btn.dataset.photo)showPhoto(sources[btn.dataset.photo])
+  else if(btn.dataset.evidence){
+    const img=btn.nextElementSibling.content.querySelector('img')
+    showPhoto({src:img.src,alt:img.alt,caption:img.alt})
+  }
+  else if(btn.classList.contains('close'))btn.closest('dialog').close()
+})
+for(const el of [box,viewer]){
+  el.addEventListener('click',event=>{
+    if(event.target!==el)return
+    const {top,left,right,bottom}=el.getBoundingClientRect()
+    if(event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom)el.close()
+  })
+}
+viewer.addEventListener('close',()=>{content.querySelector('video')?.pause();content.replaceChildren()})
+
+function setupSmoothScroll(){
+  const steps=[], duration=600
+  let frame=0, origin=0, precisionUntil=0
+  // The template's pulse reaches maximum speed a quarter of the way through.
+  function pulse(t){
+    const x=4*t
+    return x<1 ? x+Math.expm1(-x) : 1-(Math.E-1)*Math.exp(-x)
+  }
+  const full=pulse(1)
+  function stop(){
+    cancelAnimationFrame(frame)
+    frame=0
+    steps.length=0
+  }
+  function enabled(){
+    return animate && !reduced.matches && !viewer.open && !box.open
+  }
+  function draw(now){
+    if(!enabled())return stop()
+    while(steps.length && now-steps[0].start>=duration)origin+=steps.shift().distance
+    let top=origin
+    for(const step of steps)top+=step.distance*pulse(Math.max(0,now-step.start)/duration)/full
+    // Move the real page so anchors, the scrollbar and keyboard focus stay aligned.
+    window.scrollTo({top,behavior:'instant'})
+    // The first frame can still be exactly at the top or bottom of the page.
+    if(!steps.length || top<0 || top>document.documentElement.scrollHeight-innerHeight)return stop()
+    frame=requestAnimationFrame(draw)
+  }
+  function enqueue(event,distance){
+    const now=performance.now(), last=steps[steps.length-1]
+    if(last && distance*last.distance<0)stop()
+    if(!steps.length)origin=scrollY
+    else if(event.type==='wheel' && now-last.start<50){
+      distance*=Math.min(3,(1+50/Math.max(1,now-last.start))/2)
+    }
+    event.preventDefault()
+    steps.push({start:now,distance})
+    if(!frame)frame=requestAnimationFrame(draw)
+  }
+  window.addEventListener('wheel',event=>{
+    if(!enabled() || !event.cancelable || event.defaultPrevented || event.ctrlKey ||
+       event.metaKey || event.altKey || event.shiftKey || event.deltaX || !event.deltaY)return stop()
+    const {deltaMode,deltaY}=event
+    if(deltaMode===0){
+      // Leave high-resolution trackpad gestures and their native inertia alone.
+      const now=performance.now()
+      if(Math.abs(deltaY)<50 || !Number.isInteger(deltaY))precisionUntil=now+150
+      if(now<precisionUntil)return stop()
+    }
+    const distance=deltaMode===1 ? deltaY*100/3 : deltaMode===2 ? deltaY*innerHeight :
+      (-event.wheelDeltaY || deltaY)*100/120
+    enqueue(event,distance)
+  },{passive:false})
+  window.addEventListener('keydown',event=>{
+    if(!enabled() || event.target!==document.body || event.defaultPrevented ||
+       event.ctrlKey || event.metaKey || event.altKey || (event.shiftKey && event.key!==' '))return stop()
+    const page=innerHeight*.9
+    const distance={ArrowDown:50,ArrowUp:-50,PageDown:page,PageUp:-page,' ':event.shiftKey?-page:page}[event.key]
+    if(distance)enqueue(event,distance)
+    else stop()
+  })
+  window.addEventListener('pointerdown',stop,{passive:true,capture:true})
+  for(const type of ['blur','resize','hashchange','pagehide'])window.addEventListener(type,stop)
+}
+setupSmoothScroll()

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 124 108" fill="none" role="img" aria-label="QUAN">
+ <defs>
+  <linearGradient id="arc" gradientUnits="userSpaceOnUse" x1="19" y1="91" x2="93" y2="12">
+   <stop stop-color="#0633c1"/><stop offset=".5" stop-color="#0054ef"/><stop offset="1" stop-color="#009cff"/>
+  </linearGradient>
+  <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="56" y1="37" x2="90" y2="77">
+   <stop stop-color="#002481"/><stop offset=".64" stop-color="#0043db"/><stop offset="1" stop-color="#017efb"/>
+  </linearGradient>
+  <linearGradient id="stroke" gradientUnits="userSpaceOnUse" x1="43" y1="62" x2="117" y2="104">
+   <stop stop-color="#13bcff"/><stop offset=".5" stop-color="#0071ff"/><stop offset="1" stop-color="#0036dd"/>
+  </linearGradient>
+ </defs>
+ <path fill="url(#arc)" d="M101 74A52 52 0 1 0 74 101L54 81A27 27 0 1 1 81 54Z"/>
+ <path fill="url(#fold)" d="M27 54C27 13 96 6 101 74L81 54A27 27 0 0 0 27 54Z"/>
+ <path fill="url(#stroke)" d="M44 60H77L122 105H89Z"/>
+</svg>

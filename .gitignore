@@ -1,0 +1,20 @@
+# Generated files and local settings
+/dist/
+/.vercel/
+/node_modules/
+.env*
+*.log
+.DS_Store
+Thumbs.db
+
+# Offline build, private records and unused draft assets
+/build.cjs
+/Certificates/
+/Certificates-private.html
+/media/flat.webp
+/media/flow-home.webp
+/media/head.webp
+/media/star.webp
+/media/do-tran-tuan-anh.webp
+/media/truong-minh-dat.webp
+/media/nguyen-quoc-hung.webp
