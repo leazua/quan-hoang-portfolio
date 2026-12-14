@@ -405,7 +405,7 @@ function openCase(slug,autoplay){
   const cover=content.querySelector('img[data-cover]')
   if(cover)cover.src=sources[slug].src
   if(autoplay && content.querySelector('.recording')){
-    content.querySelector('.meta').after(content.querySelector('.recording'))
+    content.querySelector('.byline').after(content.querySelector('.recording'))
     content.querySelector('.actions [data-watch]')?.remove()
   }
   showDialog(viewer)
@@ -451,7 +451,7 @@ document.addEventListener('click',event=>{
   }
   else if(btn.dataset.photo)showPhoto(sources[btn.dataset.photo])
   else if(btn.dataset.evidence){
-    const img=btn.nextElementSibling.content.querySelector('img')
+    const img=btn.querySelector('img') || btn.nextElementSibling.content.querySelector('img')
     showPhoto({src:img.src,alt:img.alt,caption:img.alt})
   }
   else if(btn.classList.contains('close'))btn.closest('dialog').close()

@@ -22,12 +22,15 @@ const arrow = '<svg aria-hidden="true" class="icon"><use href="#arrow"/></svg>'
 const closeIcon = '<span aria-hidden="true">×</span><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 const out = (url,name,cl='') => '<a class="'+cl+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+name+arrow+'</a>'
 const profile = 'https://www.linkedin.com/in/quan-hoang-936356334/'
-const cta = (p,inside=false) => [
-  p.recording || p.parts ? '<button class="pill" '+(inside?'data-watch':'data-open="'+p.slug+'" data-play')+'>Watch demo'+arrow+'</button>' : '',
-  p.demo ? out(p.demo,'Live demo',p.parts?'ghost':'pill') : '',
-  p.repo ? out(p.repo,'GitHub','ghost') : '',
-  p.video && inside ? out(p.video,'Video','ghost') : ''
-].join('')
+const cta = (p,inside=false) => {
+  const showWatch = (p.recording || p.parts) && (inside || !p.demo)
+  return [
+    showWatch ? '<button class="pill" '+(inside?'data-watch':'data-open="'+p.slug+'" data-play')+'>Watch demo'+arrow+'</button>' : '',
+    p.demo ? out(p.demo,'Live demo',showWatch?'ghost':'pill') : '',
+    p.repo ? out(p.repo,'GitHub','ghost') : '',
+    p.video && inside ? out(p.video,'Video','ghost') : ''
+  ].join('')
+}
 const works = projects.map(p=>[
   '<article class="project '+p.slug+'" aria-labelledby="p-'+p.slug+'">',
   '<img src="'+web(p.cover)+'" alt="'+(p.cover===p.photo?p.alt:p.coverAlt || '')+'" class="scene" loading="lazy">',
@@ -36,12 +39,6 @@ const works = projects.map(p=>[
   '<div class="actions">'+cta(p)+'<button data-open="'+p.slug+'" class="read">Case study '+arrow+'</button></div></div>',
   '<div class="prize"><strong>'+p.award+'</strong><span>'+p.event+'</span></div></article>'
 ].join('')).join('\n')
-const stage = (number, title, body, extra='') =>
-  '<section class="stage"><h4><span aria-hidden="true">'+number+'</span>'+title+'</h4><p>'+body+'</p>'+extra+'</section>'
-const interviewSource = p => p.evidence
-  ? '<button class="interview-source" data-evidence="'+p.slug+'" aria-label="View '+p.name+' interview slide">View interview slide '+arrow+'</button>'+
-    '<template class="evidence"><img src="'+web(p.evidence)+'" alt="'+p.evidenceText+'"></template>'
-  : ''
 const series = p => [
   '<section class="recording series" aria-label="'+p.name+' videos">',
   '<div class="parts" role="group" aria-label="Select a video">',
@@ -52,19 +49,34 @@ const series = p => [
   ...p.parts.map(({url},i)=>out(url,'Part '+(i+1))),
   '</div></section>'
 ].join('')
+const demo = p => p.parts ? series(p) :
+  '<figure class="recording"><video controls muted playsinline preload="metadata" aria-label="Estagent room tour, silent demo excerpt" src="'+web(p.recording)+'"></video>'+
+  '<figcaption>30-second excerpt from our team demo. The viewer moves from a room panorama to the connected floor plan.</figcaption></figure>'
+const pairs = (type,items) => items ? '<dl class="'+type+'">'+items.map(([term,description])=>
+  '<div><dt>'+term+'</dt><dd>'+description+'</dd></div>').join('')+'</dl>' : ''
+const stage = (p,s) => [
+  '<section class="stage">',
+  '<h4><span class="micro">'+s.label+'</span>'+s.heading+'</h4>',
+  '<div class="narrative">',
+  ...s.body.map(line=>'<p>'+line+'</p>'),
+  pairs('findings',s.facts),
+  pairs('examples',s.examples),
+  s.note ? '<p>'+s.note+'</p>' : '',
+  s.media==='evidence' ? '<button class="interview-source" data-evidence="'+p.slug+'" aria-haspopup="dialog">'+p.evidenceLabel+' '+arrow+'</button>'+
+    '<template class="evidence"><img src="'+web(p.evidence)+'" alt="'+p.evidenceText+'"></template>' : '',
+  '</div>',
+  s.media==='figure' ? '<figure><button data-evidence="'+p.slug+'" aria-haspopup="dialog" aria-label="Enlarge '+p.name+' image"><img src="'+web(p.figure)+'" alt="'+p.caption+'"></button>'+
+    '<figcaption>'+p.caption+' '+arrow+'</figcaption></figure>' : '',
+  s.media==='demo' ? demo(p) : '',
+  '</section>'
+].join('')
 const detail = projects.map((p,i)=>[
   '<template id="case-'+p.slug+'"><article class="story">',
-  '<div class="micro role">0'+(i+1)+' / 04 &nbsp; · &nbsp; '+p.when+'</div>',
-  '<h2 id="story-title">'+p.name+'<i>_</i></h2>',
-  '<div class="meta"><span>Product Owner</span><span>'+p.team+'</span><span>'+p.event+'</span></div>',
-  '<div class="actions">'+cta(p,true)+'</div><h3>'+p.title+'</h3>',
-  stage('01','Desk research',p.research),
-  stage('02',p.method,p.discovery,interviewSource(p)),
-  stage('03','What I prioritised',p.choice),
-  p.parts ? series(p) : '',
-  p.recording?'<figure class="recording"><video controls muted playsinline preload="metadata" aria-label="Estagent room tour, silent demo excerpt" src="'+web(p.recording)+'"></video><figcaption>30-second excerpt from our team demo. The viewer moves from a room panorama to the connected floor plan.</figcaption></figure>':'',
-  p.figure?'<figure><img src="'+web(p.figure)+'" alt="'+p.caption+'"><figcaption>'+p.caption+'</figcaption></figure>':'',
-  stage('04','What I’d test next',p.next),
+  '<h2 id="story-title">'+p.name+'<i aria-hidden="true">_</i></h2>',
+  '<div class="byline"><div class="meta"><span>Product Owner</span><span>'+p.team+'</span><span>'+p.event+'</span></div>',
+  '<div class="actions">'+cta(p,true)+'</div></div>',
+  '<h3>'+p.title+'</h3><p class="lead">'+p.lead+'</p>',
+  ...p.sections.map(s=>stage(p,s)),
   '<button class="proof" data-photo="'+p.slug+'"><img '+(p.cover===p.photo?'data-cover':'src="'+web(p.photo)+'"')+' alt="'+p.alt+'"><span>'+p.award+' '+arrow+'</span></button>',
   '<button class="next" data-open="'+projects[(i+1)%projects.length].slug+'">Next project <span>'+projects[(i+1)%projects.length].name+' '+arrow+'</span></button>',
   '</article></template>'

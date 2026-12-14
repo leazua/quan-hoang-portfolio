@@ -12,17 +12,64 @@
     "photo": "award.webp",
     "alt": "The Estagent team receiving second place at the Codex Hackathon in Vietnam.",
     "one": "Renters could see every room but couldn’t tell how they connected. I led eight interviews to learn where a listing left people guessing.",
-    "title": "Is this home worth a trip across town?",
-    "discovery": "I split the interviews into three groups. Neither of the two remote renters could tell how the rooms connected. Both recent viewers said a room felt different in person. I asked four agents what renters still needed after seeing a listing. All four had sent extra photos to explain the layout.",
-    "choice": "I mapped how renters shortlisted homes alongside how agents answered questions. Both groups needed a way to see how one room led to the next. In our prototype, agents pin photos to rooms and renters follow a route through the 3D floor plan.",
-    "next": "I’d ask renters to trace the route from the entrance to the bedroom using a photo gallery or a tour, then compare how often each group gets it right.",
+    "title": "Can you get to the bedroom without crossing the living room?",
+    "lead": "A renter can scroll through a dozen photos and still have to ask the agent. I led eight interviews to decide which questions a virtual tour should answer before someone books a visit.",
+    "sections": [
+      {
+        "label": "Interviews",
+        "heading": "What the photos left out",
+        "body": [
+          "Housing research gave me three things to check in a listing. Could renters judge the layout, the size of a room and its condition? I asked people shortlisting homes remotely what they still needed, recent visitors what surprised them and agents what they had to explain."
+        ],
+        "facts": [
+          [
+            "2 of 2",
+            "Remote renters couldn’t tell how rooms connected. Both asked for a plan or more photos."
+          ],
+          [
+            "1 of 2",
+            "Recent visitors said the gap between photos and reality changed how useful the visit felt."
+          ],
+          [
+            "4 of 4",
+            "Agents had sent extra photos to explain the layout."
+          ]
+        ],
+        "media": "evidence"
+      },
+      {
+        "label": "Scope",
+        "heading": "Why start with the hallway?",
+        "body": [
+          "“Without a hallway view, I couldn’t picture the layout,” one renter told us. I mapped the renter’s search alongside the agent’s work. The point where renters lost their bearings was also where agents had to step in with more photos.",
+          "I prioritised the route between rooms because an agent could show it once and reuse it for every enquiry. A question like “Will my desk fit?” still needs measurements, even with a better view."
+        ],
+        "media": "figure"
+      },
+      {
+        "label": "Prototype",
+        "heading": "One route, two views",
+        "body": [
+          "In our prototype, the agent uploads panoramas, labels the rooms and checks the route before publishing. A renter can move from a bedroom panorama to the floor plan, see where they are and follow the next doorway.",
+          "The tour and the AI guide use the same room map. That gives a question like “Where does this door lead?” a specific starting point."
+        ],
+        "media": "demo"
+      },
+      {
+        "label": "Next test",
+        "heading": "Would a floor plan be enough?",
+        "body": [
+          "I’d give three groups the same listing with photos alone, photos plus a floor plan, or the tour. I’d score the routes they trace against the actual layout and time the agent’s setup.",
+          "If a floor plan answers the question just as reliably, I’d make that the default and reserve 3D tours for harder layouts."
+        ]
+      }
+    ],
     "repo": "https://github.com/PhuocDang2104/MLIoT_Estagent_Codex",
     "recording": "estagent-sample.webm",
     "figure": "tour.webp",
     "caption": "Agent and renter journeys from the original Estagent team pitch, slide 13.",
-    "research": "I compared housing studies from the US, Japan and China. The studies made me wonder which details renters found hardest to judge from photos. Was it the layout, the size of the rooms or the condition of the home?",
-    "method": "Eight interviews",
     "evidence": "estagent-interviews.webp",
+    "evidenceLabel": "View interview slide",
     "evidenceText": "Estagent · Interview findings from the MLIoT_Estagent pitch, slide 7 · Nov 2026"
   },
   {
@@ -42,14 +89,56 @@
     "poster": "sundew.webp",
     "alt": "Team MINT on stage with two award boards at MoMo TechDay 2026.",
     "one": "A fraud alert can arrive after the customer has paid. I interviewed two bank investigators and a tech executive to find out what evidence they could use earlier.",
-    "title": "How could an investigator spot a risky account before someone pays?",
-    "discovery": "I interviewed fraud investigators at a local bank and an international bank, plus a technology executive. I mapped a scam from the first call to the transaction alert. The caller had already named the account and pressed for payment, but investigators rarely saw that exchange.",
-    "choice": "I made the payment request the starting point for our prototype. An AI decoy captures it during a call. An investigator can review the account number, the caller’s exact words and the timestamp together before deciding whether to flag the account.",
-    "next": "Our prototype identified 35 accounts and wallets across 79 simulated or role-play calls. I’d review missed requests and false matches with investigators before drawing conclusions about real calls.",
+    "title": "What could a fraud team check before a transfer?",
+    "lead": "A caller asking for a deposit has to name a recipient. I worked backwards from that moment to find a lead a fraud investigator could check before another customer pays.",
+    "sections": [
+      {
+        "label": "Discovery",
+        "heading": "The gap before an alert",
+        "body": [
+          "MoMo’s research suggested a timely warning could prompt a customer to pause. I wanted to find out how a bank could identify which account to flag in time.",
+          "I interviewed fraud investigators at two banks, one local and one international, and a technology executive. I mapped when each person first saw the payment instructions. The customer heard the caller’s pitch and the pressure to pay. By the time investigators saw a transaction alert, the money could already be gone and that conversation was missing."
+        ],
+        "media": "evidence"
+      },
+      {
+        "label": "Product decision",
+        "heading": "What counts as a lead?",
+        "body": [
+          "I chose the payment request as the evidence to capture. In our demo, an AI decoy called Ms Hoa asks where to send a deposit. The caller can say the account number aloud or send it in a follow-up message.",
+          "Sundew links the recipient details to the original exchange and timestamp. Repeat mentions move a lead up the review queue. An investigator can check the digits and context before sharing it. A legitimate seller might also ask for a deposit, so a request alone can’t justify blocking an account."
+        ],
+        "media": "demo"
+      },
+      {
+        "label": "Test results",
+        "heading": "What 36 simulations told us",
+        "body": [
+          "We ran 12 scripts three times each in a text simulation. Could Ms Hoa get the recipient details from a scam caller? Would Sundew also flag someone making a legitimate request?"
+        ],
+        "facts": [
+          [
+            "25 of 27",
+            "Scam simulations yielded a recipient account."
+          ],
+          [
+            "0 of 9",
+            "Legitimate simulations triggered a flag."
+          ]
+        ],
+        "note": "I’d start by reviewing the two misses. The nine legitimate runs covered just three distinct scripts, too few to estimate how often real callers would trigger false alarms."
+      },
+      {
+        "label": "Next test",
+        "heading": "Is the lead usable?",
+        "body": [
+          "I’d ask investigators to review unseen examples without seeing our labels. I’d measure the share of extracted accounts that match the source exactly and time each review. If checking the digits still takes a full replay, I’d improve the links to the evidence first."
+        ]
+      }
+    ],
     "demo": "https://sundew.io.vn/",
-    "research": "I started with MoMo’s research on how customers respond to payment warnings. Seeing that customers often paused to check the recipient made me ask how a bank could identify which account to flag in time.",
-    "method": "Three interviews",
     "evidence": "sundew-interviews.webp",
+    "evidenceLabel": "View scam timeline",
     "evidenceText": "Sundew · Timeline of a scam from Team MINT’s final pitch, slide 7 · Dec 2026"
   },
   {
@@ -60,20 +149,62 @@
     "event": "Asian Hackathon for Green Future",
     "team": "SAVINA",
     "award": "Finalist · Top 33",
-    "cover": "greenflow-campus.webp",
+    "cover": "greenflow-team.png",
+    "coverAlt": "Four SAVINA teammates presenting GreenFlow on laptops and a tablet at the Asian Hackathon for Green Future.",
     "photo": "GreenFlow-Top33-2026.jpg",
     "alt": "Certificate of achievement for Hoàng Minh Quân, selected among the top 33 final teams.",
     "one": "An empty meeting room can stay cool for hours. I spoke with building operators about how they decide when to change a cooling schedule.",
-    "title": "Which rooms can use less cooling without making people uncomfortable?",
-    "discovery": "After interviewing building operators, I mapped the steps between spotting unusual energy use and approving a change. I used an empty room with the air conditioning running as our test case. What would an operator need to see before changing the setting?",
-    "choice": "I prioritised a side-by-side simulation in the demo. The operator selects a zone, checks occupancy and compares the current schedule with the proposed change. They can review the predicted effects on energy use and comfort before approving or rejecting it.",
-    "next": "The demo shows estimates. I’d compare them with measured consumption and occupant feedback on days with similar weather and occupancy.",
+    "title": "The meeting was cancelled. Can we turn down the cooling?",
+    "lead": "An empty room looks like an easy place to save energy. The decision gets harder if the same equipment also cools a busy office next door.",
+    "sections": [
+      {
+        "label": "Fieldwork",
+        "heading": "What would an operator need to know?",
+        "body": [
+          "I spoke with building operators and mapped the steps between noticing unusual energy use and changing a setting. A building-wide demand spike tells an operator when to look. It leaves them to work out which rooms share equipment and who might feel the change.",
+          "I narrowed our demo to one decision about an empty room. If the equipment serves several rooms, the operator needs to see the effects on the whole group before changing the schedule."
+        ]
+      },
+      {
+        "label": "Product decision",
+        "heading": "Keep the operator in control",
+        "body": [
+          "Our building model links equipment to 308 zones across eight floors. An operator can select a room, check occupancy and see which other zones the equipment serves.",
+          "I prioritised a side-by-side comparison. GreenFlow forecasts the next five hours under the usual schedule and a proposed change. The operator can weigh lower demand against the risk of warmer rooms or poor air quality, then approve or reject the recommendation. The demo logs the decision without changing live equipment."
+        ],
+        "media": "figure"
+      },
+      {
+        "label": "Simulation",
+        "heading": "Replaying 61 days of operation",
+        "body": [
+          "We compared the model’s proposed schedule with half-hourly records from March and April 2024. At the recorded peak on 19 April, the model put demand at 796 kW, down from 875 kW."
+        ],
+        "facts": [
+          [
+            "8.82%",
+            "Lower modelled energy use, equivalent to 30,913 kWh over 61 days."
+          ],
+          [
+            "0 min",
+            "Additional time outside comfort limits. The building already exceeded those limits at times."
+          ]
+        ],
+        "note": "These figures estimate what might have happened under a different schedule. We still need a live trial to measure savings on a building’s electricity bill."
+      },
+      {
+        "label": "Pilot design",
+        "heading": "Where would operators disagree?",
+        "body": [
+          "I’d first run recommendations alongside normal operations and log why operators would decline them. A room booked at short notice, for example, could make an apparently sensible change a poor choice.",
+          "For a supervised trial, I’d compare metered energy on days with similar weather and occupancy. I’d pause the trial if time outside comfort or air quality limits increased."
+        ]
+      }
+    ],
     "demo": "https://green-flow-agentic-building-energy.vercel.app/",
     "repo": "https://github.com/PhuocDang2104/green-flow-agentic-building-energy-control",
     "figure": "flow-ui.webp",
-    "caption": "Zone-level review in the team’s GreenFlow demo, screen 8. Values shown are simulated.",
-    "research": "I started by looking at how commercial buildings schedule cooling. A fixed timetable treats a cancelled meeting and a full room alike. A building’s electricity bill can show the cost, but it can’t tell an operator which room to adjust.",
-    "method": "Operator interviews"
+    "caption": "Zone-level review in the team’s GreenFlow demo, screen 8. Values shown are simulated."
   },
   {
     "slug": "meetmate",
@@ -81,20 +212,69 @@
     "when": "Dec 2025",
     "type": "Meeting assistant",
     "event": "VNPT AI Hackathon",
-    "team": "MeetMate team",
+    "team": "SAVINAI",
     "award": "3rd overall · LPBank winner",
     "cover": "MeetMate-VNPT-2025.jpg",
     "photo": "MeetMate-LPBank-2025.jpg",
     "alt": "MeetMate receiving the LPBank sponsor prize at the VNPT AI Hackathon.",
     "one": "People could leave a meeting with a transcript and still disagree about who owned the next task. I mapped where that handoff broke down.",
-    "title": "Who agreed to do what, and by when?",
-    "discovery": "I compared that map with our team’s field research, which included interviews with banking and technology staff. I focused on what happened after the call. A colleague could find the discussion in the notes and still have to chase someone to confirm the owner and deadline.",
-    "choice": "I structured the pitch around a single decision from agenda to follow-up. MeetMate brings the relevant documents into the meeting, captures the decision as people speak and drafts an action with an owner and a deadline linked to the original discussion.",
-    "next": "I’d compare the assistant’s proposed actions with participants’ own notes and check whether it leaves ownership open when nobody volunteered.",
+    "title": "Who agreed to send the revised proposal by Friday?",
+    "lead": "Everyone can leave a meeting remembering the deadline. Ask who took the task and you may get three different answers. I built the MeetMate pitch around that moment.",
+    "sections": [
+      {
+        "label": "Discovery",
+        "heading": "Why people asked twice",
+        "body": [
+          "I mapped the work before, during and after a meeting, then compared it with our team’s interviews with banking and technology staff. One participant routinely emailed colleagues to confirm what they had just agreed.",
+          "Late agendas made preparation harder, and late arrivals struggled to catch up. I focused on follow-up because even people who heard the same discussion sometimes left with different accounts of the decision."
+        ],
+        "facts": [
+          [
+            "3–5 days",
+            "Reported delay before a documented decision reached the people who needed it."
+          ],
+          [
+            "2–3",
+            "Times each month that teams revisited a decision after a misunderstanding."
+          ]
+        ]
+      },
+      {
+        "label": "Product decision",
+        "heading": "Follow one decision through the meeting",
+        "body": [
+          "I structured the pitch around one decision, from agenda to task list. Take a proposal review. In our design, MeetMate brings up the proposal and previous minutes before the call. As people speak, it separates decisions, tasks and open risks.",
+          "Afterwards, the organiser can see who spoke and replay the exact moment behind each suggested task. Asking for confirmation adds a step. It also gives the organiser a chance to catch a wrong assignment before it lands on someone’s task list."
+        ]
+      },
+      {
+        "label": "Example",
+        "heading": "A request or a commitment?",
+        "body": [
+          "A few words change what I’d want the assistant to do."
+        ],
+        "examples": [
+          [
+            "“Could someone send the revision by Friday?”",
+            "Friday is clear. Leave the owner open and ask the organiser to confirm."
+          ],
+          [
+            "“I’ll send the revision by Friday.”",
+            "Suggest the speaker as the owner. Show the original line so the organiser can verify it."
+          ]
+        ]
+      },
+      {
+        "label": "Next test",
+        "heading": "Does confirmation save time?",
+        "body": [
+          "I’d compare recurring meetings using ordinary minutes with meetings using reviewed drafts. I’d measure the time from the end of the call to owner confirmation and the share of tasks people later reassign because the original owner was wrong.",
+          "If people still send the same follow-up emails, I’d check which details they’re asking about before adding more automation."
+        ]
+      }
+    ],
     "demo": "https://vnpt-ai-hackathon-meetmate.vercel.app/",
     "repo": "https://github.com/PhuocDang2104/vnpt_ai_hackathon_meetmate",
-    "video": "https://youtu.be/IMpXa9LNnB0",
-    "research": "I started with studies on meeting effectiveness and mapped the work around a meeting. A late agenda leaves little time to prepare. During the call, the person taking notes also has to follow the discussion. Afterwards, someone has to turn those notes into tasks.",
-    "method": "Field interviews"
+    "video": "https://youtu.be/IMpXa9LNnB0"
   }
 ]
