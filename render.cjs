@@ -100,7 +100,8 @@ const badges=certs.map(([name,issuer,date,file])=>{
 }).join('')
 const mark = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(__dirname,'media','quan-mark.svg')).toString('base64')
 const figtreeLicense=read('media/figtree-OFL.txt').trim()
-const data={mark,works,detail,thumbnails,badges,arrow,closeIcon,profile,figtreeLicense,css:read('style.css'),js:read('site.js')}
+const js=read('ink.js')+'\n'+read('site.js')
+const data={mark,works,detail,thumbnails,badges,arrow,closeIcon,profile,figtreeLicense,css:read('style.css'),js}
 const output=read('layout.html').replace(/\{\{([\w.-]+)\}\}/g,(_,key)=> data[key] ?? web(key))
 
 if (webBuild) {
