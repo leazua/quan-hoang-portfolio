@@ -36,6 +36,45 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
 </style>
 </head>
 <body>
+<div class="entry-screen" aria-hidden="true" hidden>
+ <b>QUAN</b>
+ <i style="--midpoint:.64"></i><i style="--midpoint:.28"></i>
+ <i style="--midpoint:.42"></i><i style="--midpoint:.83"></i>
+ <i style="--midpoint:.50"></i><i style="--midpoint:.74"></i>
+ <i style="--midpoint:.68"></i><i style="--midpoint:.24"></i>
+</div>
+<script>
+// Start at first paint, independently of the videos and project images.
+{
+  const screen=document.querySelector('.entry-screen')
+  const motion=matchMedia('(prefers-reduced-motion: reduce)')
+  const direct=location.hash || new URLSearchParams(location.search).has('case')
+  if(motion.matches || direct || performance.getEntriesByType('navigation')[0]?.type==='back_forward'){
+    screen.remove()
+  }else{
+    const events=new AbortController()
+    const options={signal:events.signal,passive:true}
+    const fallback=setTimeout(dismiss,2200)
+    function dismiss(){
+      clearTimeout(fallback)
+      events.abort()
+      screen.remove()
+    }
+    screen.hidden=false
+    screen.setAttribute('data-cover','')
+    screen.addEventListener('animationstart',event=>{
+      if(event.target===screen)screen.removeAttribute('data-cover')
+    },options)
+    screen.addEventListener('animationend',event=>{
+      if(event.target===screen)dismiss()
+    },options)
+    for(const type of ['wheel','pointerdown','touchstart','keydown','hashchange','pagehide']){
+      window.addEventListener(type,dismiss,options)
+    }
+    motion.addEventListener('change',dismiss,options)
+  }
+}
+</script>
 <canvas id="cursor-trail" aria-hidden="true" hidden></canvas>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 20 4M4 4h16v16" stroke="currentColor" stroke-width="1.9" fill="none"/></symbol>
