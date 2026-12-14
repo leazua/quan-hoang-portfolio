@@ -8,7 +8,7 @@ if (webBuild) fs.mkdirSync(path.join(dist, 'media'), {recursive:true})
 const read = name => fs.readFileSync(path.join(__dirname,name),'utf8')
 const web = name => {
   const file = path.join(__dirname,'media',name)
-  const type = {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.webm':'video/webm','.woff2':'font/woff2','.svg':'image/svg+xml'}[path.extname(name)]
+  const type = {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.webm':'video/webm','.mp4':'video/mp4','.woff2':'font/woff2','.svg':'image/svg+xml'}[path.extname(name)]
   if (!type) throw Error('Unsupported media')
   const input = fs.readFileSync(file)
   const bytes = type === 'video/webm' ? require('./video.cjs')(input) : input

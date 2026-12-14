@@ -15,7 +15,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 h1,h2,h3,h4,p,figure,ol{margin:0}img,video{display:block;max-width:100%}svg{display:block}.icon{width:1em;height:1em;display:inline-block;vertical-align:-.12em;flex-shrink:0}.defs{position:absolute;width:0;height:0}.skip{position:fixed;left:8px;top:-500px;background:black;color:white;padding:14px;z-index:20}.skip:focus{top:8px}
 .micro,.pill,.ghost,.read,figcaption,caption{text-transform:uppercase;font-size:12px;font-weight:600;line-height:1.42;letter-spacing:.015em}
 header{position:relative;isolation:isolate;height:100svh;min-height:600px;overflow:hidden;background:#030303}
-#texture{position:absolute;z-index:-3;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28;filter:grayscale(1);pointer-events:none}
+#texture{position:absolute;z-index:-3;inset:0;opacity:.28;pointer-events:none}
+#texture img,#texture video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#texture video{opacity:0;transition:opacity .2s}
+#texture video.ready{opacity:1}
 header:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 65%,#080808);z-index:-2}
 .topline,.hero-foot{position:absolute;left:var(--pad);right:var(--pad);display:flex;align-items:flex-start;justify-content:space-between;z-index:3}
 .topline{top:4.7%;line-height:1.52}.mark{width:clamp(38px,3.4vw,66px);color:var(--accent)}.mark img{width:100%;height:auto;transition:filter .2s}.mark:hover img{filter:brightness(1.35)}
@@ -409,16 +412,20 @@ footer.section{
 body:has(dialog[open]){overflow:hidden}
 dialog{border:1px solid var(--rule);border-radius:20px;color:var(--text);background:#101010;padding:0;width:min(850px,93vw);max-width:none;max-height:92svh;overscroll-behavior:contain}
 dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
-.close{background:#fff;display:grid;place-items:center;width:43px;height:43px;color:black;line-height:1;border-radius:50%;font-size:28px}
-.close:hover{background:#0049da;color:white}
+.close{background:#fff;display:grid;place-items:center;width:44px;height:44px;color:black;line-height:1;border-radius:50%;font-size:28px;touch-action:manipulation}
+.close>*{pointer-events:none}
+@media(hover:hover){.close:hover{background:#0049da;color:white}}
+@media(hover:none){.close:hover{color:black}}
 #viewer{
  --inset:clamp(32px,6vw,76px);--top-space:clamp(42px,5vw,62px);
  --section-gap:clamp(42px,4.8vw,60px);--row-gap:clamp(32px,3.6vw,46px);
- --index-height:72px;
- width:min(1136px,94vw);height:92svh;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#606060 transparent}
-#viewer .close{float:right;margin:calc(var(--top-space) + 4px) var(--inset) 0 0}
+ --index-height:72px;--close-top:calc(var(--top-space) + 4px);
+ width:min(1136px,94vw);height:92svh;overflow:clip}
+/* Only the article scrolls. A tap on Close must not be consumed by kinetic scrolling. */
+#content{height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#606060 transparent}
+#viewer .close{position:absolute;z-index:4;right:var(--inset);top:calc(var(--close-top) - var(--intro-scroll,0px))}
 .story{padding:var(--top-space) var(--inset) var(--section-gap)}
-.story h2{padding-bottom:22px;font-size:clamp(40px,4.5vw,50px);letter-spacing:-.042em}
+.story h2{padding:0 52px 22px 0;font-size:clamp(40px,4.5vw,50px);letter-spacing:-.042em}
 .story .byline,.story .meta{display:flex;align-items:center;flex-wrap:wrap}
 .story .byline{justify-content:space-between;gap:22px 28px}
 @media(max-width:984px){
@@ -512,8 +519,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
  .project-info p{font-size:16px}.prize{gap:1px}.prize strong{font-size:15px}.prize span{font-size:12px}
  .gallery{grid-template-columns:1fr;gap:34px}.gallery img{border-radius:8px}.gallery span{font-size:22px}
  .certs li{gap:12px}
- #viewer{--inset:clamp(16px,6.15vw,32px);--top-space:32px;--section-gap:36px;--row-gap:22px;--index-height:90px}
- #viewer .close{margin-top:30px}
+ #viewer{--inset:clamp(16px,6.15vw,32px);--top-space:32px;--section-gap:36px;--row-gap:22px;--index-height:90px;--close-top:30px}
  .story h2{font-size:clamp(32px,9.5vw,38px);padding-bottom:20px}
  .story h3{margin-top:36px}.story .meta{font-size:13px}.story .meta span:last-child{width:100%}
  .story .actions{gap:8px}.story .lead{margin-top:16px}
@@ -581,7 +587,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
  .story:has(.series) .actions{margin-inline:-9px;gap:4px}
 }
 /* Keep the section switcher available inside the scrollable case study. */
-#viewer.index-pinned .close{position:sticky;top:calc((var(--index-height) - 43px)/2);z-index:4}
+#viewer.index-pinned .close{top:calc((var(--index-height) - 44px)/2)}
 .case-index{
  position:sticky;top:0;z-index:3;display:flex;align-items:stretch;justify-content:space-between;
  padding:0 calc(var(--inset) + 72px) 0 var(--inset);margin:var(--row-gap) calc(-1 * var(--inset)) 0;

@@ -345,95 +345,33 @@ function setupQuotes(){
   return on=>{playing=on;move=null;position=active;draw();sync()}
 }
 const setQuoteMotion=setupQuotes()
-// Only the canvas is on the page. Browser video overlays stay off the artwork.
-function setupWater(canvas){
-  const ctx=canvas.getContext('2d',{alpha:false})
-  if(!ctx)return ()=>{}
-  // flow.webm starts with two black frames and recording gaps up to 1.38s.
-  const start=1.5, fade=1.4
-  let running=false, blending=false, frame=0
-  const ready=v=>v.readyState>=2 && !v.seeking && v.currentTime>=start
-  function play(v){
-    v.play().catch(()=>{}) // Leave the last frame visible if autoplay is blocked.
-  }
-  function draw(){
-    if(!ready(current))return
-    // Defer the second decoder until the first one is moving.
-    if(running && !next && current.currentTime>start+.5)next=createClip()
-    if(running && !blending && current.duration-current.currentTime<=fade+.2 && next && ready(next)){
-      blending=true
-      play(next)
+// Keep the still visible until the inline video actually advances on iOS.
+const water=texture.querySelector('video')
+let waterActive=false
+water.addEventListener('timeupdate',function reveal(){
+  if(water.currentTime<=0 || water.readyState<2)return
+  water.classList.add('ready')
+  water.removeEventListener('timeupdate',reveal)
+})
+water.addEventListener('error',()=>water.classList.remove('ready'))
+// WebKit can pause while seeking to the start of the next loop.
+water.addEventListener('seeked',()=>{
+  if(waterActive && water.paused && water.currentTime<.15)playWater()
+})
+function playWater(){
+  water.play().catch(error=>{
+    if(error.name==='NotAllowedError' && waterActive){
+      document.addEventListener('click',playWater,{once:true})
     }
-    // Follow the incoming clip's media clock so pausing also freezes the mix.
-    const t=blending ? Math.min(1,Math.max(0,(next.currentTime-start)/fade)) : 0
-    if(t===1){
-      const previous=current
-      current=next
-      next=previous
-      blending=false
-      next.pause()
-      next.currentTime=start
-    }
-    ctx.drawImage(current,0,0)
-    if(blending && t>0){
-      ctx.globalAlpha=t*t*(3-2*t)
-      ctx.drawImage(next,0,0)
-      ctx.globalAlpha=1
-    }
-  }
-  function createClip(){
-    const v=document.createElement('video')
-    v.muted=true
-    v.playsInline=true
-    v.disablePictureInPicture=true
-    v.disableRemotePlayback=true
-    v.preload='auto'
-    v.onloadedmetadata=()=>{v.currentTime=start}
-    v.onseeked=()=>{
-      draw()
-      // Let the first still reach the screen before advancing its clock.
-      if(v===current && running && v.paused)requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        if(running && v===current && v.paused)play(v)
-      }))
-    }
-    v.onended=()=>{
-      // Some devices only allow one video to play at a time.
-      if(running && v===current && blending && next.paused)play(next)
-    }
-    if(v.requestVideoFrameCallback){
-      const present=()=>{
-        if(running && v===(blending ? next : current))draw()
-        v.requestVideoFrameCallback(present)
-      }
-      v.requestVideoFrameCallback(present)
-    }
-    v.src=canvas.dataset.src
-    return v
-  }
-  let current=createClip(),next=null
-  let lastDraw=0
-  function tick(now){
-    if(now-lastDraw>=1000/30){
-      draw()
-      lastDraw=now
-    }
-    frame=requestAnimationFrame(tick)
-  }
-  return on=>{
-    if(on===running)return
-    running=on
-    if(on){
-      if(ready(current) && !current.ended)play(current)
-      if(blending)play(next)
-      if(!current.requestVideoFrameCallback)frame=requestAnimationFrame(tick)
-    }else{
-      cancelAnimationFrame(frame)
-      current.pause()
-      next?.pause()
-    }
-  }
+  })
 }
-const setWaterMotion=setupWater(texture)
+function setWaterMotion(on){
+  waterActive=on
+  if(!on){
+    document.removeEventListener('click',playWater)
+    water.pause()
+  }else if(water.paused)playWater()
+}
 function updateMotion(){
   const label=animate?'Pause animations':'Play animations'
   if(!animate){
@@ -485,6 +423,22 @@ for(const group of document.querySelectorAll('#experience, #education')){
 }
 
 const viewer=$('#viewer'),box=$('#lightbox'),content=$('#content')
+// A tap that stops momentum scrolling can deliver touchend without a click.
+const closeProject=viewer.querySelector('.close')
+let closeTouch
+closeProject.addEventListener('touchstart',event=>{
+  closeTouch=event.touches.length===1 ? event.touches[0] : null
+},{passive:true})
+closeProject.addEventListener('touchcancel',()=>{closeTouch=null})
+closeProject.addEventListener('touchend',event=>{
+  const start=closeTouch,end=event.changedTouches[0]
+  closeTouch=null
+  if(!start || event.touches.length || start.identifier!==end.identifier)return
+  if(Math.hypot(end.clientX-start.clientX,end.clientY-start.clientY)>10)return
+  if(document.elementFromPoint(end.clientX,end.clientY)!==closeProject)return
+  event.preventDefault() // Suppress the delayed click through to the project card.
+  closeProject.click()
+},{passive:false})
 const sources={}
 for(const item of document.querySelectorAll('.gallery button, .cert-show button, .study button[data-photo]')){
   const img=item.querySelector('img'),slug=item.dataset.photo
@@ -526,7 +480,9 @@ function markChapter(){
   const index=content.querySelector('.case-index')
   if(!index || !viewer.open)return
   const bounds=index.getBoundingClientRect()
-  viewer.classList.toggle('index-pinned',bounds.top<=viewer.getBoundingClientRect().top+viewer.clientTop+1)
+  const pinned=bounds.top<=content.getBoundingClientRect().top+1
+  viewer.classList.toggle('index-pinned',pinned)
+  if(!pinned)closeProject.style.setProperty('--intro-scroll',Math.max(0,content.scrollTop)+'px')
   const edge=bounds.bottom+36
   let active=0
   content.querySelectorAll('.stage').forEach((section,i)=>{
@@ -537,15 +493,15 @@ function markChapter(){
     if(i!==active && button.hasAttribute('aria-current'))button.removeAttribute('aria-current')
   })
 }
-viewer.addEventListener('scroll',markChapter,{passive:true})
+content.addEventListener('scroll',markChapter,{passive:true})
 window.addEventListener('resize',markChapter)
 function goToChapter(button){
   const stage=document.getElementById(button.getAttribute('aria-controls'))
   if(!stage || !content.contains(stage))return
-  const offset=stage.getBoundingClientRect().top-viewer.getBoundingClientRect().top
-  const top=viewer.scrollTop+offset-button.closest('.case-index').offsetHeight-viewer.clientTop
+  const offset=stage.getBoundingClientRect().top-content.getBoundingClientRect().top
+  const top=content.scrollTop+offset-button.closest('.case-index').offsetHeight
   stage.focus({preventScroll:true})
-  viewer.scrollTo({top,behavior:reduced.matches || !animate?'instant':'smooth'})
+  content.scrollTo({top,behavior:reduced.matches || !animate?'instant':'smooth'})
 }
 function openCase(slug,autoplay){
   const template=document.getElementById('case-'+slug)
@@ -560,9 +516,9 @@ function openCase(slug,autoplay){
     content.querySelector('.actions [data-watch]')?.remove()
   }
   showDialog(viewer)
-  viewer.scrollTo({top:0,behavior:'instant'})
+  content.scrollTo({top:0,behavior:'instant'})
   markChapter()
-  viewer.querySelector('.close').focus({preventScroll:true})
+  closeProject.focus({preventScroll:true})
   if(autoplay){
     content.querySelector('video')?.play().catch(()=>{})
     selectPart(content.querySelector('[data-part]'))

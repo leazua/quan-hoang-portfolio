@@ -45,7 +45,10 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
 </svg>
 <a class="skip" href="#work">Skip to projects</a>
 <header id="top">
- <canvas id="texture" aria-hidden="true" width="1024" height="640" data-src="{{flow.webm}}"></canvas>
+ <div id="texture" aria-hidden="true">
+  <img src="{{flow-poster.webp}}" width="1024" height="640" alt="" fetchpriority="high">
+  <video src="{{flow.mp4}}" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback></video>
+ </div>
  <div class="topline micro">
   <a class="mark" href="#top" aria-label="QUAN, home"><img alt="" src="{{mark}}" width="124" height="108"></a>
   <button class="menu" aria-expanded="false" aria-controls="nav">Menu <span aria-hidden="true">+</span></button>
@@ -302,7 +305,10 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
  </div>
  <div class="micro end"><span>© 2026 Quan</span><a href="#top">Back to top {{arrow}}</a></div>
 </footer>
-<dialog id="viewer" aria-labelledby="story-title"><div class="wrap"><button class="close" aria-label="Close project">{{closeIcon}}</button><div id="content"></div></div></dialog>
+<dialog id="viewer" aria-labelledby="story-title">
+ <button type="button" class="close" aria-label="Close project">{{closeIcon}}</button>
+ <div id="content"></div>
+</dialog>
 <dialog id="lightbox" aria-label="Photograph, slide or certificate">
  <div class="photo-tools"><button type="button" class="zoom" aria-pressed="false">Zoom in +</button><button class="close" aria-label="Close image">{{closeIcon}}</button></div>
  <figure><div class="pan" tabindex="0" role="region" aria-label="Image preview"><img alt=""></div><figcaption></figcaption></figure>
