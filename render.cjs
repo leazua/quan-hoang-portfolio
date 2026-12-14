@@ -113,6 +113,7 @@ const logos = [
   ['Dibee','logo-dibee.png',6.3,'negative',105],
   ['Sea','logo-sea.svg',2.7,'sea'],
   ['OpenAI','logo-openai.svg',6.7],
+  ['Amazon Web Services (AWS)','logo-aws.svg',4.25],
   ['MoMo','logo-momo.svg',2.55,'positive',134],
   ['VNPT AI','logo-vnpt.png',7.5],
   ['VinUniversity','logo-vinuni.png',5.7,'negative',155],
