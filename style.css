@@ -181,7 +181,7 @@ table{border-collapse:collapse;margin:26px 0;width:100%;font-variant-numeric:tab
 .cert-show small{display:flex;align-items:center;gap:6px;font-size:clamp(12px,1.13vw,14px);color:inherit;margin-top:10px}
 .cert-show .icon{width:.78em}.certs{gap:min(5vw,68px)}.certs ol{padding:0;list-style:none}.certs li{display:flex;border-top:1px solid var(--rule);justify-content:space-between;gap:1.5em;padding:16px 0;font-size:clamp(17px,1.45vw,20px);line-height:1.32;letter-spacing:-.02em}
 .certs li button{letter-spacing:inherit;text-wrap:balance}.certs li .icon{width:.64em;height:.64em;vertical-align:.08em;color:var(--accent)}
-#colleagues{padding:clamp(44px,min(5vw,7svh),92px) 0 0;text-align:center}
+#colleagues{padding:clamp(44px,min(5vw,7svh),92px) 0 16px;text-align:center}
 #colleagues-title{font-size:clamp(14px,1.1vw,16px);letter-spacing:.04em;color:var(--copy);margin-bottom:clamp(24px,2.6vw,44px)}
 #colleagues-title i{margin-left:.12em;font-size:1.35em;line-height:0}
 .quotes{
@@ -224,28 +224,31 @@ table{border-collapse:collapse;margin:26px 0;width:100%;font-variant-numeric:tab
 .under .icon{color:var(--accent);width:.72em}
 footer.section{
  position:relative;isolation:isolate;overflow:clip;
- display:flex;flex-direction:column;min-height:100svh;padding-block:0;
+ display:flex;flex-direction:column;min-height:76svh;padding-block:0;
  background:
   radial-gradient(ellipse 56% 49% at 23% 44%,#004bba40,transparent),
   radial-gradient(ellipse 49% 43% at 78% 58%,#005dc326,transparent),
   var(--surface)
 }
-/* Stagger the violet washes behind the blue pointer light. */
+/* Stagger the blue washes behind the pointer light. */
 @media(prefers-reduced-motion:no-preference) and (forced-colors:none){
  #contact::before,#contact::after{
+  --fall-duration:15s;
+  --deep-glow:color-mix(in srgb,var(--blue) 25%,transparent);
+  --soft-glow:color-mix(in srgb,var(--accent) 14%,transparent);
   content:"";position:absolute;inset:8% -12%;z-index:-2;pointer-events:none;
-  animation:contact-fall 7.5s linear infinite;
+  animation:contact-fall var(--fall-duration) linear infinite;
  }
  #contact::before{
   background:
-   radial-gradient(ellipse 39% 42% at 23% 42%,#a36cda42,transparent),
-   radial-gradient(ellipse 36% 40% at 80% 61%,#9457c639,transparent);
+   radial-gradient(ellipse 39% 42% at 23% 42%,var(--deep-glow),transparent),
+   radial-gradient(ellipse 36% 40% at 80% 61%,var(--soft-glow),transparent);
  }
  #contact::after{
   background:
-   radial-gradient(ellipse 37% 39% at 28% 56%,#874bce39,transparent),
-   radial-gradient(ellipse 34% 41% at 73% 43%,#8c85ed30,transparent);
-  animation-delay:-3.75s;
+   radial-gradient(ellipse 37% 39% at 28% 56%,var(--soft-glow),transparent),
+   radial-gradient(ellipse 34% 41% at 73% 43%,var(--deep-glow),transparent);
+  animation-delay:calc(var(--fall-duration) / -2);
  }
  header:has(.motion.paused) ~ #contact::before,
  header:has(.motion.paused) ~ #contact::after{animation-play-state:paused}
@@ -267,11 +270,16 @@ footer.section{
 #contact .contact-light.lit{opacity:1;transition-duration:.22s}
 .contact{
  display:flex;flex:1 0 auto;flex-direction:column;align-items:center;justify-content:center;text-align:center;
- padding-block:clamp(68px,11svh,132px) clamp(64px,10svh,112px)
+ padding-block:clamp(36px,7svh,84px) clamp(32px,6svh,72px)
+}
+/* Fade the moving light into the section above without dimming the content. */
+.contact::before{
+ content:"";position:absolute;inset:0 0 auto;height:clamp(48px,10svh,112px);z-index:-1;
+ background:linear-gradient(var(--surface),transparent);pointer-events:none
 }
 .contact-label{display:flex;gap:12px;align-items:center;letter-spacing:.22em;color:#bccde0}
 .contact-label svg{width:24px}
-.contact h2{margin-block:24px;font-size:clamp(40px,min(12.4vw,6vw + 22px,12svh),100px);font-weight:600;letter-spacing:-.042em;line-height:1.04}
+.contact h2{margin-block:clamp(14px,2.5svh,24px);font-size:clamp(36px,min(12.4vw,6vw + 22px,10.5svh),92px);font-weight:600;letter-spacing:-.042em;line-height:1.04}
 .contact h2>span{color:var(--accent);padding-right:.065em}
 .contact .question-mark{padding-left:.07em}
 @supports (background-clip:text){
@@ -280,7 +288,7 @@ footer.section{
 .contact h2::after{content:"";display:inline-block;width:.46em;height:.075em;vertical-align:-.09em;background:var(--blue-shift)}
 .contact-note{color:#c4cad5;font-size:clamp(16px,1.4vw,20px);letter-spacing:-.018em;text-wrap:balance}
 .contact-email{
- display:inline-flex;align-items:center;justify-content:center;gap:13px;margin-top:40px;
+ display:inline-flex;align-items:center;justify-content:center;gap:13px;margin-top:clamp(24px,4svh,34px);
  padding:0 clamp(20px,2.5vw,40px);min-height:clamp(54px,4.6vw,66px);border-radius:100px;
  background:linear-gradient(115deg,#fff,#dfedff);color:#071326;
  font-size:clamp(16px,1.44vw,20px);font-weight:600;letter-spacing:-.025em;
@@ -290,22 +298,35 @@ footer.section{
 .contact-email svg{width:1.16em;height:1.16em}
 .contact-email:hover{color:#003797;outline-color:var(--accent);box-shadow:0 5px 44px #006aff66}
 .contact-email:focus-visible{outline:3px solid var(--accent);outline-offset:6px}
-.contact-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:32px;color:#cdd5e2}
+.contact-links{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:clamp(20px,3svh,28px);color:#cdd5e2}
 .contact-links>*{display:inline-flex;align-items:center;justify-content:center;height:44px;border-radius:40px;border:1px solid #ffffff38}
 .contact-links a{width:44px;transition:color .2s,border-color .2s,background .2s}
 .contact-links a:hover{color:#fff;background:#0965ff30;border-color:var(--accent)}
 .contact-links svg{width:19px;height:19px}
 .contact-links span{font:14px/1.2 Figtree,Arial,sans-serif;padding-inline:17px;gap:8px}
 .contact-links span svg{width:16px;color:var(--accent)}
-.end{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--rule);padding:16px 0 24px;color:var(--muted)}
+.end{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--rule);padding:12px 0 16px;color:var(--muted)}
 .end a{display:inline-flex;align-items:center;gap:7px;min-height:44px}
 .end .icon{color:var(--accent)}
 @media(max-width:600px){
- .contact h2{margin-block:20px}
  .contact-label{font-size:10px;gap:9px}.contact-label svg{width:21px}
- .contact-email{margin-top:34px;gap:10px}
+ .contact-email{gap:10px}
  .contact-links{gap:8px}.contact-links span{font-size:13px;padding-inline:12px;gap:5px}
- .end{font-size:10px;padding:12px 0 18px}
+ .end{font-size:10px;padding:10px 0 12px}
+}
+@media(min-width:560px) and (max-height:540px){
+ .contact{padding-block:clamp(12px,6svh - 9px,24px)}
+ .contact h2{margin-block:8px;font-size:min(6.4vw,10svh,48px)}
+ .contact h2 br{display:none}
+ .contact-email{margin-top:18px;min-height:44px}
+ .contact-links{margin-top:16px}
+ .end{padding-block:2px}
+}
+@media(min-width:560px) and (max-height:359px){
+ .contact{flex-flow:row wrap;align-content:center;column-gap:16px}
+ .contact :is(h2,p){flex-basis:100%;justify-content:center}
+ .contact-email{margin-top:16px;padding-inline:12px;gap:7px}
+ .contact-links span{padding-inline:8px;font-size:12px;gap:4px}
 }
 @media(forced-colors:active){
  .contact h2 span{color:CanvasText}
