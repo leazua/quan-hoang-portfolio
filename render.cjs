@@ -54,20 +54,43 @@ const demo = p => p.parts ? series(p) :
   '<figcaption>30-second excerpt from our team demo. The viewer moves from a room panorama to the connected floor plan.</figcaption></figure>'
 const pairs = (type,items) => items ? '<dl class="'+type+'">'+items.map(([term,description])=>
   '<div><dt>'+term+'</dt><dd>'+description+'</dd></div>').join('')+'</dl>' : ''
-const stage = (p,s) => [
-  '<section class="stage">',
+const chapters = ['Desk Research','Interview','Problem Statement','Product']
+const paragraphs = lines => lines.map(line=>'<p>'+line+'</p>').join('')
+const chapterNo = i => String(i+1).padStart(2,'0')
+const chapterIndex = p => {
+  if(p.sections.length!==chapters.length || chapters.some((label,i)=>p.sections[i].label!==label))
+    throw Error('Check case study structure for '+p.slug)
+  return '<nav class="case-index" aria-label="Case study sections">'+chapters.map((label,i)=>
+    '<button type="button" aria-controls="chapter-'+i+'" data-chapter="'+i+'"><span aria-hidden="true">'+chapterNo(i)+'</span>'+label+'</button>'
+  ).join('')+'</nav>'
+}
+const stage = (p,s,i) => [
+  '<section class="stage" id="chapter-'+i+'" aria-label="'+s.label+'" tabindex="-1">',
   '<h4><span class="micro">'+s.label+'</span>'+s.heading+'</h4>',
   '<div class="narrative">',
-  ...s.body.map(line=>'<p>'+line+'</p>'),
+  paragraphs(s.body),
+  s.sources ? '<div class="research-links">'+s.sources.map(([name,url])=>out(url,name,'research-source')).join('')+'</div>' : '',
+  s.quote ? '<blockquote>'+(s.paraphrased ? s.quote[0] : '“'+s.quote[0]+'”')+'<footer>'+s.quote[1]+'</footer></blockquote>' : '',
   pairs('findings',s.facts),
-  pairs('examples',s.examples),
   s.note ? '<p>'+s.note+'</p>' : '',
+  s.question ? '<p class="design-question">'+s.question+'</p>' : '',
+  s.steps ? '<ol class="workflow">'+s.steps.map(([name,line])=>
+    '<li><h5>'+name+'</h5><p>'+line+'</p></li>').join('')+'</ol>' : '',
   s.media==='evidence' ? '<button class="interview-source" data-evidence="'+p.slug+'" aria-haspopup="dialog">'+p.evidenceLabel+' '+arrow+'</button>'+
     '<template class="evidence"><img src="'+web(p.evidence)+'" alt="'+p.evidenceText+'"></template>' : '',
   '</div>',
   s.media==='figure' ? '<figure><button data-evidence="'+p.slug+'" aria-haspopup="dialog" aria-label="Enlarge '+p.name+' image"><img src="'+web(p.figure)+'" alt="'+p.caption+'"></button>'+
     '<figcaption>'+p.caption+' '+arrow+'</figcaption></figure>' : '',
   s.media==='demo' ? demo(p) : '',
+  s.evaluation ? [
+    '<h5 class="subhead">'+s.evaluation.heading+'</h5>',
+    '<div class="narrative">'+paragraphs(s.evaluation.body),
+    pairs('findings',s.evaluation.facts),
+    pairs('examples',s.evaluation.examples),
+    s.evaluation.note ? '<p>'+s.evaluation.note+'</p>' : '',
+    '</div>'
+  ].join('') : '',
+  s.next ? '<h5 class="subhead">What I’d test next</h5><div class="narrative">'+paragraphs(s.next)+'</div>' : '',
   '</section>'
 ].join('')
 const detail = projects.map((p,i)=>[
@@ -76,7 +99,8 @@ const detail = projects.map((p,i)=>[
   '<div class="byline"><div class="meta"><span>Product Owner</span><span>'+p.team+'</span><span>'+p.event+'</span></div>',
   '<div class="actions">'+cta(p,true)+'</div></div>',
   '<h3>'+p.title+'</h3><p class="lead">'+p.lead+'</p>',
-  ...p.sections.map(s=>stage(p,s)),
+  chapterIndex(p),
+  ...p.sections.map((s,j)=>stage(p,s,j)),
   '<button class="proof" data-photo="'+p.slug+'"><img '+(p.cover===p.photo?'data-cover':'src="'+web(p.photo)+'"')+' alt="'+p.alt+'"><span>'+p.award+' '+arrow+'</span></button>',
   '<button class="next" data-open="'+projects[(i+1)%projects.length].slug+'">Next project <span>'+projects[(i+1)%projects.length].name+' '+arrow+'</span></button>',
   '</article></template>'

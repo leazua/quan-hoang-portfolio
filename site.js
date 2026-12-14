@@ -513,9 +513,44 @@ function showDialog(dialog){
   window.scrollTo({top:window.scrollY,behavior:'instant'})
   dialog.showModal()
 }
+// Deep links open the same dialog as the project cards. Only change the
+// address when the reader arrived on a case link, leaving the home page alone.
+function updateCaseLink(slug){
+  const url=new URL(location.href)
+  if(!url.searchParams.has('case') || url.protocol==='file:')return
+  if(slug)url.searchParams.set('case',slug)
+  else url.searchParams.delete('case')
+  history.replaceState(history.state,'',url)
+}
+function markChapter(){
+  const index=content.querySelector('.case-index')
+  if(!index || !viewer.open)return
+  const bounds=index.getBoundingClientRect()
+  viewer.classList.toggle('index-pinned',bounds.top<=viewer.getBoundingClientRect().top+viewer.clientTop+1)
+  const edge=bounds.bottom+36
+  let active=0
+  content.querySelectorAll('.stage').forEach((section,i)=>{
+    if(section.getBoundingClientRect().top<=edge)active=i
+  })
+  index.querySelectorAll('button').forEach((button,i)=>{
+    if(i===active && !button.hasAttribute('aria-current'))button.setAttribute('aria-current','location')
+    if(i!==active && button.hasAttribute('aria-current'))button.removeAttribute('aria-current')
+  })
+}
+viewer.addEventListener('scroll',markChapter,{passive:true})
+window.addEventListener('resize',markChapter)
+function goToChapter(button){
+  const stage=document.getElementById(button.getAttribute('aria-controls'))
+  if(!stage || !content.contains(stage))return
+  const offset=stage.getBoundingClientRect().top-viewer.getBoundingClientRect().top
+  const top=viewer.scrollTop+offset-button.closest('.case-index').offsetHeight-viewer.clientTop
+  stage.focus({preventScroll:true})
+  viewer.scrollTo({top,behavior:reduced.matches || !animate?'instant':'smooth'})
+}
 function openCase(slug,autoplay){
-  const template=$('#case-'+slug)
-  if(!template)return
+  const template=document.getElementById('case-'+slug)
+  if(!(template instanceof HTMLTemplateElement))return
+  updateCaseLink(slug)
   content.querySelector('video')?.pause()
   content.replaceChildren(template.content.cloneNode(true))
   const cover=content.querySelector('img[data-cover]')
@@ -525,7 +560,8 @@ function openCase(slug,autoplay){
     content.querySelector('.actions [data-watch]')?.remove()
   }
   showDialog(viewer)
-  viewer.scrollTop=0
+  viewer.scrollTo({top:0,behavior:'instant'})
+  markChapter()
   viewer.querySelector('.close').focus({preventScroll:true})
   if(autoplay){
     content.querySelector('video')?.play().catch(()=>{})
@@ -555,6 +591,7 @@ document.addEventListener('click',event=>{
     viewer.classList.toggle('pointer-open',mobileLayout.matches && event.detail>0)
     openCase(btn.dataset.open,btn.hasAttribute('data-play'))
   }
+  else if(btn.hasAttribute('data-chapter'))goToChapter(btn)
   else if(btn.dataset.part)selectPart(btn)
   else if(btn.hasAttribute('data-watch')){
     const video=content.querySelector('.recording video')
@@ -581,7 +618,13 @@ for(const el of [box,viewer]){
 }
 // Restore the focus ring as soon as a keyboard user navigates the dialog.
 viewer.addEventListener('keydown',()=>viewer.classList.remove('pointer-open'))
-viewer.addEventListener('close',()=>{content.querySelector('video')?.pause();content.replaceChildren()})
+viewer.addEventListener('close',()=>{
+  content.querySelector('video')?.pause()
+  content.replaceChildren()
+  updateCaseLink(null)
+})
+const requestedCase=new URLSearchParams(location.search).get('case')
+if(requestedCase)openCase(requestedCase,false)
 
 function setupSmoothScroll(){
   const steps=[], duration=600

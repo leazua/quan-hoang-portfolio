@@ -12,55 +12,94 @@
     "photo": "award.webp",
     "alt": "The Estagent team receiving second place at the Codex Hackathon in Vietnam.",
     "one": "Renters could see every room but couldn’t tell how they connected. I led eight interviews to learn where a listing left people guessing.",
-    "title": "Can you get to the bedroom without crossing the living room?",
-    "lead": "A renter can scroll through a dozen photos and still have to ask the agent. I led eight interviews to decide which questions a virtual tour should answer before someone books a visit.",
+    "title": "Can you reach the bedroom without crossing the living room?",
+    "lead": "For Estagent, I led eight interviews and mapped how renters and agents use the same listing. One missing view of a hallway shaped what we built into our virtual tour.",
     "sections": [
       {
-        "label": "Interviews",
-        "heading": "What the photos left out",
+        "label": "Desk Research",
+        "heading": "What makes a viewing worth the trip?",
         "body": [
-          "Housing research gave me three things to check in a listing. Could renters judge the layout, the size of a room and its condition? I asked people shortlisting homes remotely what they still needed, recent visitors what surprised them and agents what they had to explain."
+          "In Zillow’s 2026 survey, 52% of US buyers said they had visited a home they would have skipped if they had understood the floor plan. In Japan, 69.6% of 372 rental seekers who checked listing photos reported a difference between the photos and what they saw in person.",
+          "One study asked about wasted trips, the other about mismatched expectations. I wanted to find out which gaps actually change a renter’s shortlist. In interviews I probed three things separately. Could people trace a route through the home, judge whether their furniture would fit and assess the condition of a room?"
+        ],
+        "sources": [
+          [
+            "Zillow · US buyer survey, 2026",
+            "https://www.zillow.com/research/buyers-housing-trends-report-2026/"
+          ],
+          [
+            "At Home · Japan rental survey, 2025",
+            "https://www.athome.co.jp/corporate/wp-content/themes/news/pdf/portalsite-202503/portalsite-202503.pdf#page=3"
+          ]
+        ]
+      },
+      {
+        "label": "Interview",
+        "heading": "The missing view was between rooms",
+        "body": [
+          "I led eight interviews. I asked people shortlisting remotely what they still needed before booking, recent visitors what surprised them in person and agents what they had to explain after sending a listing."
+        ],
+        "quote": [
+          "Without a hallway view, I couldn’t picture the layout.",
+          "Renter shortlisting remotely"
         ],
         "facts": [
           [
             "2 of 2",
-            "Remote renters couldn’t tell how rooms connected. Both asked for a plan or more photos."
+            "Remote renters asked for a floor plan or extra angles to work out how rooms connected."
           ],
           [
-            "1 of 2",
-            "Recent visitors said the gap between photos and reality changed how useful the visit felt."
+            "2 of 2",
+            "Recent visitors said a room felt different in person. One said it affected the value of the visit."
           ],
           [
             "4 of 4",
-            "Agents had sent extra photos to explain the layout."
+            "Agents had sent extra photos to explain where rooms sat in relation to each other."
           ]
         ],
+        "note": "The hallway came up on both sides. A renter couldn’t picture the layout without it. An agent described requests for that exact angle. Room connections gave us a concrete problem to test with a larger group.",
         "media": "evidence"
       },
       {
-        "label": "Scope",
-        "heading": "Why start with the hallway?",
+        "label": "Problem Statement",
+        "heading": "A shortlist depends on the route",
         "body": [
-          "“Without a hallway view, I couldn’t picture the layout,” one renter told us. I mapped the renter’s search alongside the agent’s work. The point where renters lost their bearings was also where agents had to step in with more photos.",
-          "I prioritised the route between rooms because an agent could show it once and reuse it for every enquiry. A question like “Will my desk fit?” still needs measurements, even with a better view."
+          "Renters choosing a home remotely need to know whether its layout fits their routine before they book a visit. Separate room photos hide the connections, so they have to wait for an agent or travel to find out.",
+          "I prioritised connections because an agent can check the route once and reuse it for every enquiry. Room size needs reliable measurements, and the condition of a wall may still need an inspection."
         ],
+        "question": "How might we let a renter check a route independently while keeping the agent’s setup work manageable?",
         "media": "figure"
       },
       {
-        "label": "Prototype",
-        "heading": "One route, two views",
+        "label": "Product",
+        "heading": "One map for the agent and the renter",
         "body": [
-          "In our prototype, the agent uploads panoramas, labels the rooms and checks the route before publishing. A renter can move from a bedroom panorama to the floor plan, see where they are and follow the next doorway.",
-          "The tour and the AI guide use the same room map. That gives a question like “Where does this door lead?” a specific starting point."
+          "Our prototype connects panoramic views, a floor plan and an AI guide through the same room map. I used the bedroom question to define what each part of the experience needed to do."
         ],
-        "media": "demo"
-      },
-      {
-        "label": "Next test",
-        "heading": "Would a floor plan be enough?",
-        "body": [
-          "I’d give three groups the same listing with photos alone, photos plus a floor plan, or the tour. I’d score the routes they trace against the actual layout and time the agent’s setup.",
-          "If a floor plan answers the question just as reliably, I’d make that the default and reserve 3D tours for harder layouts."
+        "steps": [
+          [
+            "Prepare the listing",
+            "The agent uploads panoramas, names each room and reviews uncertain connections before publishing the tour."
+          ],
+          [
+            "Follow a doorway",
+            "The renter starts in the living room and switches to the floor plan to find the hallway. They can follow the route from the entrance to the bedroom and see whether it crosses the living room."
+          ],
+          [
+            "Ask from the current room",
+            "When the renter asks “Where does this door lead?”, the guide uses the current viewpoint and the connections the agent reviewed. A question about desk clearance still needs dimensions."
+          ]
+        ],
+        "media": "demo",
+        "evaluation": {
+          "heading": "What the demo establishes",
+          "body": [
+            "The prototype shows how someone can switch views without losing their place. We still need to learn whether that improves shortlisting enough to justify capturing panoramas."
+          ]
+        },
+        "next": [
+          "I’d show comparable listings to three groups, using photos alone, photos with a floor plan, or the interactive tour. Each renter would trace the same route and decide whether to book. I’d check the route against the real layout, count follow-up questions and time the agent’s setup.",
+          "If renters get the route right just as often with a floor plan and need no more help, I’d make the plan the default and reserve tours for more complex layouts."
         ]
       }
     ],
@@ -83,56 +122,95 @@
     "cover": "sundew-team-hd.jpg",
     "photo": "sundew-team-hd.jpg",
     "parts": [
-      {"url": "https://drive.google.com/file/d/1Kor6ffcLfxDEijpDbSfAreWWnfMo2qHX/view", "duration": "0:58"},
-      {"url": "https://drive.google.com/file/d/1lkBOfmLNJESLf4mg1_g-k9-oquGO5Zcm/view", "duration": "2:46"}
+      {
+        "url": "https://drive.google.com/file/d/1Kor6ffcLfxDEijpDbSfAreWWnfMo2qHX/view",
+        "duration": "0:58"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1lkBOfmLNJESLf4mg1_g-k9-oquGO5Zcm/view",
+        "duration": "2:46"
+      }
     ],
     "poster": "sundew.webp",
     "alt": "Team MINT on stage with two award boards at MoMo TechDay 2026.",
     "one": "A fraud alert can arrive after the customer has paid. I interviewed two bank investigators and a tech executive to find out what evidence they could use earlier.",
-    "title": "What could a fraud team check before a transfer?",
-    "lead": "A caller asking for a deposit has to name a recipient. I worked backwards from that moment to find a lead a fraud investigator could check before another customer pays.",
+    "title": "What could an investigator verify before the next transfer?",
+    "lead": "I mapped the gap between a caller asking for money and a bank learning about it. I chose the original payment request as the first piece of evidence our prototype would capture.",
     "sections": [
       {
-        "label": "Discovery",
-        "heading": "The gap before an alert",
+        "label": "Desk Research",
+        "heading": "A warning needs a reason to appear",
         "body": [
-          "MoMo’s research suggested a timely warning could prompt a customer to pause. I wanted to find out how a bank could identify which account to flag in time.",
-          "I interviewed fraud investigators at two banks, one local and one international, and a technology executive. I mapped when each person first saw the payment instructions. The customer heard the caller’s pitch and the pressure to pay. By the time investigators saw a transaction alert, the money could already be gone and that conversation was missing."
+          "MoMo describes two opportunities to interrupt a risky transfer. It can warn the sender about a suspicious recipient or detect unusual behaviour during the transaction. For the second feature, MoMo reported that 99.5% of warned users paused to check before deciding.",
+          "A pause measures attention. It tells us little about how many losses a warning prevented. I wanted to understand the part that happens earlier. How does an investigator learn that a particular recipient deserves a closer look?"
         ],
+        "sources": [
+          [
+            "MoMo · Kiểm trước tin sau, July 2026",
+            "https://www.momo.vn/tin-tuc/thong-cao-bao-chi/momo-cung-chinh-phu-xay-dung-phan-xa-kiem-truoc-8964"
+          ]
+        ]
+      },
+      {
+        "label": "Interview",
+        "heading": "Two views of the same transfer",
+        "body": [
+          "I interviewed two fraud investigators, one at a local bank and one at an international bank, and a technology executive. I mapped a typical sequence from first contact to a payment request, a transfer and an alert or report.",
+          "The customer hears the story, the deadline and the reason for sending a deposit. An investigator may first see a transfer after the customer has paid. The transaction record alone leaves out what the caller said and why the customer felt rushed."
+        ],
+        "note": "The timeline gave me two requirements for a usable lead. An investigator needs the exact recipient the caller named and a way to inspect the words around the request.",
         "media": "evidence"
       },
       {
-        "label": "Product decision",
-        "heading": "What counts as a lead?",
+        "label": "Problem Statement",
+        "heading": "A payment request is only a lead",
         "body": [
-          "I chose the payment request as the evidence to capture. In our demo, an AI decoy called Ms Hoa asks where to send a deposit. The caller can say the account number aloud or send it in a follow-up message.",
-          "Sundew links the recipient details to the original exchange and timestamp. Repeat mentions move a lead up the review queue. An investigator can check the digits and context before sharing it. A legitimate seller might also ask for a deposit, so a request alone can’t justify blocking an account."
+          "Fraud investigators need to check suspicious recipients while there is still time to warn another customer. When the first report arrives after payment and omits the request, the investigator has to reconstruct the conversation before deciding what to do.",
+          "A legitimate seller may also ask for a deposit. I chose to make the investigator responsible for the decision and give them enough context to dismiss a weak lead quickly."
         ],
-        "media": "demo"
+        "question": "How might we surface an early lead that an investigator can verify without treating every request for a deposit as fraud?"
       },
       {
-        "label": "Test results",
-        "heading": "What 36 simulations told us",
+        "label": "Product",
+        "heading": "From a call to a reviewable lead",
         "body": [
-          "We ran 12 scripts three times each in a text simulation. Could Ms Hoa get the recipient details from a scam caller? Would Sundew also flag someone making a legitimate request?"
+          "Sundew pairs an AI decoy called Ms Hoa with an investigator’s review queue. I wanted each lead to answer three questions at a glance. Which account did the caller name, when did they ask for money and what exactly did they say?"
         ],
-        "facts": [
+        "steps": [
           [
-            "25 of 27",
-            "Scam simulations yielded a recipient account."
+            "Capture the request",
+            "In the demo, a caller asks Ms Hoa for a deposit. She asks where to send it. The caller can give the account details aloud or in a follow-up message."
           ],
           [
-            "0 of 9",
-            "Legitimate simulations triggered a flag."
+            "Keep the evidence together",
+            "Sundew links the extracted details to a timestamp and the original exchange. Repeated mentions bring a recipient higher in the queue."
+          ],
+          [
+            "Verify before sharing",
+            "The investigator checks the digits against the source and reads the surrounding request. They can dismiss a legitimate exchange or share a lead for further review."
           ]
         ],
-        "note": "I’d start by reviewing the two misses. The nine legitimate runs covered just three distinct scripts, too few to estimate how often real callers would trigger false alarms."
-      },
-      {
-        "label": "Next test",
-        "heading": "Is the lead usable?",
-        "body": [
-          "I’d ask investigators to review unseen examples without seeing our labels. I’d measure the share of extracted accounts that match the source exactly and time each review. If checking the digits still takes a full replay, I’d improve the links to the evidence first."
+        "media": "demo",
+        "evaluation": {
+          "heading": "What 36 text simulations showed",
+          "body": [
+            "We ran nine scam scripts and three legitimate scripts three times each. We measured whether the conversation yielded recipient details and whether a legitimate exchange triggered a flag."
+          ],
+          "facts": [
+            [
+              "25 of 27",
+              "Scam runs yielded a recipient account."
+            ],
+            [
+              "0 of 9",
+              "Legitimate runs triggered a flag."
+            ]
+          ],
+          "note": "The 36 runs reused 12 scripts. Three distinct legitimate scenarios tell us little about false alarms in live calls. Capturing an account number also leaves open whether every digit was correct."
+        },
+        "next": [
+          "I’d review the two misses, then give investigators fresh cases without telling them which were scams. One group would see the full exchange and the other would start with the linked excerpt. I’d compare exact account matches, incorrect escalations and time to a decision.",
+          "If reviewers move faster but flag more legitimate requests, I’d show more context around each excerpt before expanding the trial."
         ]
       }
     ],
@@ -153,50 +231,86 @@
     "coverAlt": "Four SAVINA teammates presenting GreenFlow on laptops and a tablet at the Asian Hackathon for Green Future.",
     "photo": "GreenFlow-Top33-2026.jpg",
     "alt": "Certificate of achievement for Hoàng Minh Quân, selected among the top 33 final teams.",
-    "one": "An empty meeting room can stay cool for hours. I spoke with building operators about how they decide when to change a cooling schedule.",
+    "one": "An empty meeting room can stay cool for hours. I interviewed one building operator about what they check before changing the schedule.",
     "title": "The meeting was cancelled. Can we turn down the cooling?",
-    "lead": "An empty room looks like an easy place to save energy. The decision gets harder if the same equipment also cools a busy office next door.",
+    "lead": "An empty room looks like an easy place to save energy. The same equipment may also cool a busy office next door. I shaped GreenFlow’s demo around how a building operator would decide whether to change the schedule.",
     "sections": [
       {
-        "label": "Fieldwork",
-        "heading": "What would an operator need to know?",
+        "label": "Desk Research",
+        "heading": "An empty room is only one signal",
         "body": [
-          "I spoke with building operators and mapped the steps between noticing unusual energy use and changing a setting. A building-wide demand spike tells an operator when to look. It leaves them to work out which rooms share equipment and who might feel the change.",
-          "I narrowed our demo to one decision about an empty room. If the equipment serves several rooms, the operator needs to see the effects on the whole group before changing the schedule."
+          "We compared building management systems, energy dashboards and occupancy-based controls. The first two help operators see what is running and when demand rises. Occupancy data offers a way to adjust the schedule when the use of a space changes.",
+          "In an office simulation, Wang and colleagues estimated 8–13% lower whole-building energy use with presence-based controls across the climates they studied. The range gave us a reason to explore occupancy. Whether a change makes sense in one building still depends on the equipment, the weather and the people sharing the space."
+        ],
+        "sources": [
+          [
+            "Wang et al. · Pacific Northwest National Laboratory, 2020",
+            "https://www.pnnl.gov/publications/performance-simulation-and-analysis-occupancy-based-control-office-buildings-variable"
+          ]
         ]
       },
       {
-        "label": "Product decision",
-        "heading": "Keep the operator in control",
+        "label": "Interview",
+        "heading": "What happens after an alert?",
         "body": [
-          "Our building model links equipment to 308 zones across eight floors. An operator can select a room, check occupancy and see which other zones the equipment serves.",
-          "I prioritised a side-by-side comparison. GreenFlow forecasts the next five hours under the usual schedule and a proposed change. The operator can weigh lower demand against the risk of warmer rooms or poor air quality, then approve or reject the recommendation. The demo logs the decision without changing live equipment."
+          "I interviewed one building operator about what happens after a spike in electricity demand. I mapped the steps from spotting the spike to deciding whether to change the cooling schedule. The key question was how far a change would reach."
         ],
-        "media": "figure"
+        "quote": [
+          "Before I turn down the cooling in one room, I need to know which other rooms that unit serves.",
+          "Building operator · Paraphrased from the interview"
+        ],
+        "paraphrased": true,
+        "note": "I used a cancelled meeting to test that idea in the demo. The meeting room was empty, but the same unit could still be cooling a busy office next door. I put the list of affected rooms beside the proposed schedule so the operator could check both before approving a change."
       },
       {
-        "label": "Simulation",
-        "heading": "Replaying 61 days of operation",
+        "label": "Problem Statement",
+        "heading": "One setting can affect several rooms",
         "body": [
-          "We compared the model’s proposed schedule with half-hourly records from March and April 2024. At the recorded peak on 19 April, the model put demand at 796 kW, down from 875 kW."
+          "Facility managers need to decide whether they can reduce cooling during an unexpected vacancy. Room bookings, equipment connections and comfort readings sit in different places. Acting on the vacancy alone can make neighbouring rooms uncomfortable. Leaving the schedule untouched can waste energy.",
+          "I prioritised the decision an operator could still influence that afternoon. A monthly report can show waste afterwards. A comparison of the current and proposed schedules can help someone decide while the room is still empty."
         ],
-        "facts": [
+        "question": "How might we show an operator which spaces will be affected and what they risk before they change a schedule?"
+      },
+      {
+        "label": "Product",
+        "heading": "Compare two schedules before acting",
+        "body": [
+          "Our prototype links equipment to 308 zones across eight floors in a digital model of an office building. I prioritised a side-by-side comparison so the operator could judge the recommendation against what would happen if they did nothing."
+        ],
+        "steps": [
           [
-            "8.82%",
-            "Lower modelled energy use, equivalent to 30,913 kWh over 61 days."
+            "Inspect the shared equipment",
+            "The operator selects the meeting room on the model, checks occupancy and sees which other rooms the same cooling unit serves."
           ],
           [
-            "0 min",
-            "Additional time outside comfort limits. The building already exceeded those limits at times."
+            "Compare the next five hours",
+            "GreenFlow shows the usual schedule beside the proposed change. The operator can compare predicted demand and temperature, then check comfort and air quality risks across the affected rooms."
+          ],
+          [
+            "Record a decision",
+            "The operator can approve or decline the recommendation. The demo logs the decision and leaves live equipment untouched."
           ]
         ],
-        "note": "These figures estimate what might have happened under a different schedule. We still need a live trial to measure savings on a building’s electricity bill."
-      },
-      {
-        "label": "Pilot design",
-        "heading": "Where would operators disagree?",
-        "body": [
-          "I’d first run recommendations alongside normal operations and log why operators would decline them. A room booked at short notice, for example, could make an apparently sensible change a poor choice.",
+        "media": "figure",
+        "evaluation": {
+          "heading": "A 61-day simulation",
+          "body": [
+            "We replayed half-hourly records from 1 March to 30 April 2024. We held weather and occupancy constant in the comparison and modelled an alternative schedule. At the recorded peak on 19 April, demand was 875 kW. The model estimated 796 kW at that same point."
+          ],
+          "facts": [
+            [
+              "8.82%",
+              "Lower modelled energy use, equivalent to 30,913 kWh across the 61 days."
+            ],
+            [
+              "0 min",
+              "Additional time outside comfort limits in the model. The baseline already included violations."
+            ]
+          ],
+          "note": "The comparison estimates what could have happened under another schedule. A live trial would be needed to measure the effect on an electricity bill."
+        },
+        "next": [
+          "I’d run the recommendations alongside normal operations and ask operators to record why they would decline a change. If short-notice bookings explain the disagreements, I’d improve the occupancy inputs first.",
           "For a supervised trial, I’d compare metered energy on days with similar weather and occupancy. I’d pause the trial if time outside comfort or air quality limits increased."
         ]
       }
@@ -219,14 +333,31 @@
     "alt": "MeetMate receiving the LPBank sponsor prize at the VNPT AI Hackathon.",
     "one": "People could leave a meeting with a transcript and still disagree about who owned the next task. I mapped where that handoff broke down.",
     "title": "Who agreed to send the revised proposal by Friday?",
-    "lead": "Everyone can leave a meeting remembering the deadline. Ask who took the task and you may get three different answers. I built the MeetMate pitch around that moment.",
+    "lead": "Everyone remembers Friday. Ask who took the task and you might hear three different answers. I built the MeetMate pitch around the moment a suggestion becomes someone’s responsibility.",
     "sections": [
       {
-        "label": "Discovery",
-        "heading": "Why people asked twice",
+        "label": "Desk Research",
+        "heading": "What survives the end of a meeting?",
         "body": [
-          "I mapped the work before, during and after a meeting, then compared it with our team’s interviews with banking and technology staff. One participant routinely emailed colleagues to confirm what they had just agreed.",
-          "Late agendas made preparation harder, and late arrivals struggled to catch up. I focused on follow-up because even people who heard the same discussion sometimes left with different accounts of the decision."
+          "In a survey of 5,000 knowledge workers, Atlassian found that 54% frequently left meetings unsure about next steps or who was responsible. That gave us a more specific problem to investigate than how much time people spend in meetings.",
+          "I mapped the work across three stages. Before a meeting, people need the right documents. During it, they need to follow the discussion. Afterwards, someone has to turn what was said into work people agree to own. I wanted to know where people were repeating work."
+        ],
+        "sources": [
+          [
+            "Atlassian Team Anywhere Lab · Meeting research, 2024",
+            "https://www.atlassian.com/blog/productivity/page-led-meetings"
+          ]
+        ]
+      },
+      {
+        "label": "Interview",
+        "heading": "People checked the decision twice",
+        "body": [
+          "Our team interviewed eight professionals across roles including banking, technology, procurement and HR. I compared their accounts with the meeting map. Late agendas made preparation difficult and people joining late struggled to catch up. One participant described what happened even after hearing the whole discussion."
+        ],
+        "quote": [
+          "I never trust the first meeting’s outcome, I always re-confirm by email.",
+          "Interview participant"
         ],
         "facts": [
           [
@@ -234,47 +365,69 @@
             "Reported delay before a documented decision reached the people who needed it."
           ],
           [
-            "2–3",
-            "Times each month that teams revisited a decision after a misunderstanding."
+            "2–3 times",
+            "Participants said they revisited decisions this often each month because people understood them differently."
           ]
-        ]
-      },
-      {
-        "label": "Product decision",
-        "heading": "Follow one decision through the meeting",
-        "body": [
-          "I structured the pitch around one decision, from agenda to task list. Take a proposal review. In our design, MeetMate brings up the proposal and previous minutes before the call. As people speak, it separates decisions, tasks and open risks.",
-          "Afterwards, the organiser can see who spoke and replay the exact moment behind each suggested task. Asking for confirmation adds a step. It also gives the organiser a chance to catch a wrong assignment before it lands on someone’s task list."
-        ]
-      },
-      {
-        "label": "Example",
-        "heading": "A request or a commitment?",
-        "body": [
-          "A few words change what I’d want the assistant to do."
         ],
-        "examples": [
+        "note": "These were estimates from interviews. I focused on the extra email because it gave us a behaviour we could observe later. What did the organiser still need to confirm after reading the notes?"
+      },
+      {
+        "label": "Problem Statement",
+        "heading": "A deadline can hide a missing owner",
+        "body": [
+          "Meeting organisers need to share an accurate list of commitments while the discussion is still fresh. A transcript can preserve a request and its deadline even when nobody accepted the work. The organiser then has to chase a reply or risk assigning the task to the wrong person.",
+          "I prioritised the handover after the call. A draft with a visible gap lets the organiser ask one precise question. Publishing an inferred owner immediately could send the work to someone who never agreed to take it."
+        ],
+        "question": "How might we help an organiser distinguish a request from a commitment and confirm ownership before the task is shared?"
+      },
+      {
+        "label": "Product",
+        "heading": "Carry one decision through the meeting",
+        "body": [
+          "I used a proposal review to connect the three parts of our design. The organiser needs to know which document people discussed, what they agreed and who accepted the next step."
+        ],
+        "steps": [
           [
-            "“Could someone send the revision by Friday?”",
-            "Friday is clear. Leave the owner open and ask the organiser to confirm."
+            "Before the call",
+            "MeetMate brings the proposal and previous minutes into the agenda so participants start from the same version."
           ],
           [
-            "“I’ll send the revision by Friday.”",
-            "Suggest the speaker as the owner. Show the original line so the organiser can verify it."
+            "During the discussion",
+            "The assistant attributes speech to participants and separates proposed actions, decisions and risks. The organiser can review a suggestion alongside the transcript."
+          ],
+          [
+            "After the call",
+            "The organiser checks the speaker and the relevant exchange, edits the suggested owner or deadline and confirms the task before sharing the minutes."
           ]
-        ]
-      },
-      {
-        "label": "Next test",
-        "heading": "Does confirmation save time?",
-        "body": [
-          "I’d compare recurring meetings using ordinary minutes with meetings using reviewed drafts. I’d measure the time from the end of the call to owner confirmation and the share of tasks people later reassign because the original owner was wrong.",
-          "If people still send the same follow-up emails, I’d check which details they’re asking about before adding more automation."
+        ],
+        "media": "figure",
+        "evaluation": {
+          "heading": "Where I’d ask for confirmation",
+          "body": [
+            "These two illustrative lines differ by a few words. I’d want the assistant to handle them differently."
+          ],
+          "examples": [
+            [
+              "“Could someone send the revision by Friday?”",
+              "Capture the task and deadline. Leave the owner open and prompt the organiser to ask who will take it."
+            ],
+            [
+              "“I’ll send the revision by Friday.”",
+              "Suggest the speaker as the owner. Show the source line so the organiser can verify the assignment."
+            ]
+          ],
+          "note": "Review adds a step. Its value depends on whether the team spends less time resolving ambiguity later."
+        },
+        "next": [
+          "I’d compare recurring meetings using ordinary minutes with meetings using reviewed drafts. I’d measure time from the end of the call to owner confirmation, count follow-up messages and check how often someone has to correct an assignment.",
+          "If the same emails keep coming, I’d look at what people still ask about. Clarifying the scope of a task may matter more than filling in the owner faster."
         ]
       }
     ],
     "demo": "https://vnpt-ai-hackathon-meetmate.vercel.app/",
     "repo": "https://github.com/PhuocDang2104/vnpt_ai_hackathon_meetmate",
-    "video": "https://youtu.be/IMpXa9LNnB0"
+    "video": "https://youtu.be/IMpXa9LNnB0",
+    "figure": "meetmate-live.png",
+    "caption": "MeetMate prototype from Team SAVINAI’s proposal, p. 10. The right panel separates suggested actions, decisions and risks for review."
   }
 ]
