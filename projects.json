@@ -137,7 +137,7 @@
     ],
     "poster": "sundew.webp",
     "alt": "Team MINT on stage with two award boards at MoMo TechDay 2026.",
-    "one": "I interviewed two bank investigators and a tech executive to learn how to spot a scam before a transfer.",
+    "one": "Our AI decoy asks scammers where to send the money. I paired each account number with the original request for investigators to review.",
     "title": "What could an investigator verify before the next transfer?",
     "lead": "I mapped the gap between a caller asking for money and a bank learning about it. I chose the original payment request as the first piece of evidence our prototype would capture.",
     "sections": [
@@ -235,7 +235,7 @@
     "coverAlt": "Four SAVINA teammates presenting GreenFlow on laptops and a tablet at the Asian Hackathon for Green Future.",
     "photo": "GreenFlow-Top33-2026.jpg",
     "alt": "Certificate of achievement for Hoàng Minh Quân, selected among the top 33 final teams.",
-    "one": "An empty meeting room can stay cool for hours. I interviewed one building operator about what they check before changing the schedule.",
+    "one": "Can an office use less energy without getting too warm? Our AI tests cooling changes on a digital twin before managers approve them.",
     "title": "The meeting was cancelled. Can we turn down the cooling?",
     "lead": "An empty room looks like an easy place to save energy. The same equipment may also cool a busy office next door. I shaped GreenFlow’s demo around how a building operator would decide whether to change the schedule.",
     "sections": [
