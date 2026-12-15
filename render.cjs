@@ -45,6 +45,7 @@ const cta = (p,inside=false) => {
     showWatch ? '<button class="pill" '+(inside?'data-watch':'data-open="'+p.slug+'" data-play')+'>Watch demo'+arrow+'</button>' : '',
     p.video && !p.demo ? out(p.video,'Watch demo','pill') : '',
     p.demo ? out(p.demo,'Live demo',showWatch?'ghost':'pill') : '',
+    p.deck && inside ? out(p.deck,'View deck','ghost deck') : '',
     p.repo ? out(p.repo,'GitHub','ghost') : '',
     p.video && p.demo && inside ? out(p.video,'Video','ghost') : ''
   ].join('')
@@ -64,7 +65,10 @@ const works = projects.map(p=>[
   '<article class="project '+p.slug+'" aria-labelledby="p-'+p.slug+'">',
   '<img loading="lazy" decoding="async" src="'+web(coverFile(p))+'" alt="'+(p.cover===p.photo?p.alt:p.coverAlt || '')+'" class="scene">',
   '<div class="project-info"><div class="micro role">Product Owner &nbsp; / &nbsp; '+p.when+'</div>',
-  '<h3 id="p-'+p.slug+'">'+p.name+'</h3><p>'+p.one+'</p>',
+  p.deck ? '<div class="project-heading">' : '',
+  '<h3 id="p-'+p.slug+'">'+p.name+'</h3>',
+  p.deck ? out(p.deck,'View deck','micro deck-link')+'</div>' : '',
+  '<p>'+p.one+'</p>',
   '<div class="actions">'+cta(p)+'<button data-open="'+p.slug+'" class="read">Case study '+arrow+'</button></div></div>',
   '<div class="prize"><strong>'+p.award+'</strong><span>'+p.event+'</span></div></article>'
 ].join('')).join('\n')

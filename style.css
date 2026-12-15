@@ -302,6 +302,9 @@ h2{font-size:clamp(36px,6vw,72px);font-weight:500;letter-spacing:-.05em;line-hei
 .sundew .scene{object-position:left center}
 .greenflow .scene{object-position:center 78%}
 .project-info{align-self:center;padding:var(--card-pad-y) var(--card-pad)}
+.project-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:10px}
+.deck-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--accent);white-space:nowrap}
+.deck-link:hover{text-decoration:underline;text-underline-offset:4px}
 .project .role{color:#419dff}h3{letter-spacing:-.045em;font-weight:500;line-height:1.04}.project h3{font-size:clamp(40px,4.5vw,56px);margin:12px 0 14px -.04em}
 .project-info p{font-size:var(--body-size);max-width:30em;letter-spacing:-.01em;text-wrap:pretty;line-height:1.5}
 .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px}.actions .ghost{border:1px solid #aaa}.read{padding:0 10px}
@@ -721,8 +724,8 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
 .drive-links a:hover{text-decoration:underline}
 .drive-links .icon{font-size:12px}
 @media(max-width:600px){
- .story:has(.series) .actions{gap:6px}
- .story:has(.series) .actions>*{padding:0 8px;font-size:10px;gap:4px}
+ .story:has(.series, .deck) .actions{gap:6px}
+ .story:has(.series, .deck) .actions>*{padding:0 8px;font-size:10px;gap:4px}
  .drive-links{font-size:13px;gap:0 12px}
  .parts button{padding:12px 10px;font-size:15px}
  .drive-links span{flex-basis:100%;margin-top:8px}
@@ -734,8 +737,8 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
 }
 @media(max-width:375px){
  .cert-show small{font-size:11px;gap:3px}
- .story:has(.series) .actions{gap:5px}
- .story:has(.series) .actions>*{font-size:10px;padding:0 6px;gap:3px}
+ .story:has(.series, .deck) .actions{gap:5px}
+ .story:has(.series, .deck) .actions>*{font-size:10px;padding:0 6px;gap:3px}
 }
 @media(max-width:355px){
  .project .actions{margin-inline:-9px;gap:4px}
@@ -743,7 +746,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
 @media(max-width:340px){
  .prize strong{font-size:14px}
  .story .actions>*{padding:0 7px;gap:4px}
- .story:has(.series) .actions{margin-inline:-9px;gap:4px}
+ .story:has(.series, .deck) .actions{margin-inline:-9px;gap:4px}
 }
 /* Keep the section switcher available inside the scrollable case study. */
 #viewer.index-pinned .close{transform:none}
