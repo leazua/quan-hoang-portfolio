@@ -61,13 +61,16 @@ function proofImage(p){
   if(p.cover!==p.photo)return imageSource(p.photo)
   return 'data-cover'+(coverFile(p)===p.photo?'':' data-full="'+web(p.photo)+'"')
 }
+function projectHeading(p){
+  const title = '<h3 id="p-'+p.slug+'">'+p.name+'</h3>'
+  if(!p.deck || p.deckInCaseOnly)return title
+  return '<div class="project-heading">'+title+out(p.deck,'View deck','micro deck-link')+'</div>'
+}
 const works = projects.map(p=>[
   '<article class="project '+p.slug+'" aria-labelledby="p-'+p.slug+'">',
   '<img loading="lazy" decoding="async" src="'+web(coverFile(p))+'" alt="'+(p.cover===p.photo?p.alt:p.coverAlt || '')+'" class="scene">',
   '<div class="project-info"><div class="micro role">Product Owner &nbsp; / &nbsp; '+p.when+'</div>',
-  p.deck ? '<div class="project-heading">' : '',
-  '<h3 id="p-'+p.slug+'">'+p.name+'</h3>',
-  p.deck ? out(p.deck,'View deck','micro deck-link')+'</div>' : '',
+  projectHeading(p),
   '<p>'+p.one+'</p>',
   '<div class="actions">'+cta(p)+'<button data-open="'+p.slug+'" class="read">Case study '+arrow+'</button></div></div>',
   '<div class="prize"><strong>'+p.award+'</strong><span>'+p.event+'</span></div></article>'

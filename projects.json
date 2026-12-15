@@ -105,6 +105,7 @@
     ],
     "repo": "https://github.com/PhuocDang2104/MLIoT_Estagent_Codex",
     "deck": "https://canva.link/ot6u2br07ndvvbt",
+    "deckInCaseOnly": true,
     "recording": "estagent-sample.webm",
     "figure": "tour.webp",
     "caption": "Agent and renter journeys from the original Estagent team pitch, slide 13.",
