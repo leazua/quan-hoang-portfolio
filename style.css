@@ -624,6 +624,8 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
 .story figure button{display:block;width:100%;cursor:zoom-in}
 .story video,.story figure img{width:100%;border-radius:8px}
 .story video{aspect-ratio:16/9;background:#000}
+/* Keep the video scroll target stable while the preceding screenshot loads. */
+.stage [data-evidence="meetmate"] img{aspect-ratio:16/9}
 .stage figure.walkthrough{
   width:min(100%,max(300px,calc((92svh - var(--index-height) - 88px) * 16 / 9)));
   justify-self:center;scroll-margin-top:var(--index-height)
