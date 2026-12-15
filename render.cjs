@@ -36,14 +36,15 @@ const web = name => {
   return url
 }
 const arrow = '<svg aria-hidden="true" class="icon"><use href="#arrow"/></svg>'
+const playIcon = '<svg aria-hidden="true" class="play-icon" width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M1 0 10 5 1 10Z"/></svg>'
 const closeIcon = '<span aria-hidden="true">×</span><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
-const out = (url,name,cl='') => '<a class="'+cl+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+name+arrow+'</a>'
+const out = (url,name,cl='',icon=arrow) => '<a class="'+cl+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+name+icon+'</a>'
 const profile = 'https://www.linkedin.com/in/quan-hoang-936356334/'
 const cta = (p,inside=false) => {
   const showWatch = (p.recording || p.parts) && (inside || !p.demo)
   return [
-    showWatch ? '<button class="pill" '+(inside?'data-watch':'data-open="'+p.slug+'" data-play')+'>Watch demo'+arrow+'</button>' : '',
-    p.video && !p.demo ? out(p.video,'Watch demo','pill') : '',
+    showWatch ? '<button class="pill" '+(inside?'data-watch':'data-open="'+p.slug+'" data-play')+'>Watch demo'+playIcon+'</button>' : '',
+    p.video && !p.demo ? out(p.video,'Watch demo','pill',playIcon) : '',
     p.demo ? out(p.demo,'Live demo',showWatch?'ghost':'pill') : '',
     p.deck && inside ? out(p.deck,'View deck','ghost deck') : '',
     p.proposal && inside ? out(p.proposal,'View proposal','ghost deck proposal') : '',
@@ -81,7 +82,7 @@ const series = p => [
   '<div class="parts" role="group" aria-label="Select a video">',
   ...p.parts.map(({url,duration},i)=>'<button type="button" data-part="'+(i+1)+'" data-src="'+url.replace(/\/view$/, '/preview')+'" aria-pressed="false">Part '+(i+1)+' <span>'+duration+'</span></button>'),
   '</div>',
-  '<div class="player"><button type="button" class="poster" data-watch aria-label="Watch '+p.name+' part 1"><img src="'+web(p.poster)+'" alt=""><span>Watch part 1'+arrow+'</span></button></div>',
+  '<div class="player"><button type="button" class="poster" data-watch aria-label="Watch '+p.name+' part 1"><img src="'+web(p.poster)+'" alt=""><span>Watch part 1'+playIcon+'</span></button></div>',
   '<div class="drive-links"><span>Open in Google Drive</span>',
   ...p.parts.map(({url},i)=>out(url,'Part '+(i+1))),
   '</div></section>'

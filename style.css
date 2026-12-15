@@ -719,20 +719,16 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
 .player iframe,.poster,.poster img{display:block;border:0;width:100%;height:100%}
 .poster{position:relative}
 .poster img{object-fit:cover}
-.poster span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#080808;padding:13px 20px;white-space:nowrap;font-size:14px;border-radius:50px}
+.poster span{display:inline-flex;align-items:center;gap:.45em;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#080808;padding:13px 20px;white-space:nowrap;font-size:14px;border-radius:50px}
 .poster:hover span{background:var(--blue-mid);color:#080808}
-/* Keep the desktop play mark. Mobile watch buttons share the other action links' SVG. */
 @media not all and (max-width:800px){
- .close svg,:is([data-play],[data-watch]) .icon{display:none}
- .pill:is([data-play],[data-watch])::after{content:"\25B6\FE0E";font-size:10px}
- .poster span::before{content:"\25B6\FE0E\20\A0\20"}
+ .close svg{display:none}
 }
 @media(max-width:800px){
  .close span{display:none}
  .close,.project [data-open],.case-index button,.story .next{-webkit-tap-highlight-color:transparent}
  .project [data-open]:active,.case-index button:active,.story .next:active{color:var(--accent)}
  #viewer.pointer-open .close:focus{outline:none}
- .poster span{display:inline-flex;align-items:center;gap:.45em}
 }
 .drive-links{font-size:14px;color:#ccc;flex-wrap:wrap;gap:0 18px}
 .drive-links span{margin-right:auto}
