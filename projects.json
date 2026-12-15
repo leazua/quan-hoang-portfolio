@@ -137,7 +137,7 @@
     ],
     "poster": "sundew.webp",
     "alt": "Team MINT on stage with two award boards at MoMo TechDay 2026.",
-    "one": "A fraud alert can arrive after the customer has paid. I interviewed two bank investigators and a tech executive to find out what evidence they could use earlier.",
+    "one": "I interviewed two bank investigators and a tech executive to learn how to spot a scam before a transfer.",
     "title": "What could an investigator verify before the next transfer?",
     "lead": "I mapped the gap between a caller asking for money and a bank learning about it. I chose the original payment request as the first piece of evidence our prototype would capture.",
     "sections": [
