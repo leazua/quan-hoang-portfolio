@@ -135,11 +135,13 @@ h1 .type-caret{
  background:#030405;text-align:center;font-family:Figtree,"Helvetica Neue",Arial,sans-serif
 }
 #statement-title{
+ display:flow-root;
  font:400 min(8vw,13svh,152px)/1.04 Figtree,"Helvetica Neue",Arial,sans-serif;
  letter-spacing:-.05em;color:#fafafa
 }
 #statement-title span{display:block;white-space:nowrap}
-#statement-title span+span{color:var(--accent)}
+/* Extend the gradient past the y descender without moving the headline. */
+#statement-title span+span{color:var(--accent);padding-bottom:.14em;margin-bottom:-.14em}
 .metrics{
  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;
  width:min(97%,1600px);margin:clamp(80px,10vw,168px) auto 0
@@ -674,6 +676,10 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
  .fields{flex-direction:column;align-items:start;gap:1px}.fields span+span:before{display:none}
  .hero-foot{bottom:6%}.hero-foot .fields{font-size:12px}
  .about,.certs{grid-template-columns:1fr;gap:38px}.cert-show{gap:22px 10px;margin-top:26px}.about figure{max-width:400px}.about img{aspect-ratio:1.04}
+ .about p{font-family:Figtree,"Helvetica Neue",Arial,sans-serif}
+ .about .intro{font-size:clamp(19px,5.2vw,22px);line-height:1.36;letter-spacing:-.02em;margin:18px 0 22px}
+ .about .intro span{display:block}
+ .about p:not(.intro){font-size:clamp(16px,4.2vw,17px);line-height:1.58;letter-spacing:normal;margin-top:1.15em}
  h2{font-size:clamp(36px,10vw,48px)}.section-title{align-items:start;flex-direction:column;gap:18px}
  .section-title.micro{flex-direction:row}.body{margin:0 0 30px}
  summary{grid-template-columns:1fr auto;gap:5px 12px}summary span:nth-child(2),summary time{grid-column:1}summary:after{grid-column:2;grid-row:1/3}
