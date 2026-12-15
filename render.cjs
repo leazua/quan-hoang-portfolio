@@ -89,12 +89,13 @@ const series = p => [
 function demo(p){
   if(p.parts)return series(p)
   if(!p.recording)return ''
-  const {file,poster,label,caption,muted}=typeof p.recording==='string' ? {
+  const walkthrough=typeof p.recording==='object'
+  const {file,poster,label,caption,muted}=walkthrough ? p.recording : {
     file:p.recording,poster:'estagent-preview-800.webp',muted:true,
     label:'Estagent room tour, silent demo excerpt',
     caption:'30-second excerpt from our team demo. The viewer moves from a room panorama to the connected floor plan.'
-  } : p.recording
-  const kind=p.demo?'recording walkthrough':'recording'
+  }
+  const kind=walkthrough?'recording walkthrough':'recording'
   return '<figure class="'+kind+'"><video controls'+(muted?' muted':'')+' playsinline preload="none" aria-label="'+label+'" poster="'+web(poster)+'" src="'+web(file)+'"></video>'+
     '<figcaption>'+caption+'</figcaption></figure>'
 }
