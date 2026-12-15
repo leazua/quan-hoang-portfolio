@@ -68,14 +68,16 @@ function projectHeading(p){
   if(!p.deck || p.deckInCaseOnly)return title
   return '<div class="project-heading">'+title+out(p.deck,'View deck','micro deck-link')+'</div>'
 }
+// Keep the year with the competition name when it wraps.
+const competition = p => '<span class="competition">'+p.event+'&nbsp;'+p.when.slice(-4)+'</span>'
 const works = projects.map(p=>[
   '<article class="project '+p.slug+'" aria-labelledby="p-'+p.slug+'">',
   '<img loading="lazy" decoding="async" src="'+web(coverFile(p))+'" alt="'+(p.cover===p.photo?p.alt:p.coverAlt || '')+'" class="scene">',
-  '<div class="project-info"><div class="micro role">Product Owner &nbsp; / &nbsp; '+p.when+'</div>',
+  '<div class="project-info">',
   projectHeading(p),
   '<p>'+p.one+'</p>',
   '<div class="actions">'+cta(p)+'<button data-open="'+p.slug+'" class="read">Case study '+arrow+'</button></div></div>',
-  '<div class="prize"><strong>'+p.award+'</strong><span>'+p.event+'</span></div></article>'
+  '<div class="prize"><strong>'+p.award+'</strong>'+competition(p)+'</div></article>'
 ].join('')).join('\n')
 const series = p => [
   '<section class="recording series" aria-label="'+p.name+' videos">',
@@ -144,7 +146,7 @@ const stage = (p,s,i) => [
 const detail = projects.map((p,i)=>[
   '<template id="case-'+p.slug+'"><article class="story">',
   '<h2 id="story-title">'+p.name+'<i aria-hidden="true">_</i></h2>',
-  '<div class="byline"><div class="meta"><span>Product Owner</span><span>'+p.team+'</span><span>'+p.event+'</span></div>',
+  '<div class="byline"><div class="meta"><span>Product Owner</span><span>'+p.team+'</span>'+competition(p)+'</div>',
   '<div class="actions">'+cta(p,true)+'</div></div>',
   '<h3>'+p.title+'</h3><p class="lead">'+p.lead+'</p>',
   chapterIndex(p),
