@@ -122,6 +122,7 @@
     "award": "Best Anti-Fraud Solution · Top 5 of 356",
     "cover": "sundew-team-hd.jpg",
     "photo": "sundew-team-hd.jpg",
+    "deck": "https://canva.link/d7e6oya209sgm31",
     "parts": [
       {
         "url": "https://drive.google.com/file/d/1Kor6ffcLfxDEijpDbSfAreWWnfMo2qHX/view",
@@ -215,7 +216,6 @@
         ]
       }
     ],
-    "demo": "https://sundew.io.vn/",
     "repo": "https://github.com/hoaianthai345/Sundew_ScamHunter",
     "evidence": "sundew-interviews.webp",
     "evidenceLabel": "View scam timeline",

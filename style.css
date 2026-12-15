@@ -694,12 +694,16 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
 }
 @media(max-height:640px) and (min-width:801px){header{min-height:540px}.topline nav{line-height:1.25}}
 .series{margin:30px 0 14px}
+/* Keep the part tabs, 16:9 player and Drive links together on shorter screens. */
+.story>.series{margin:clamp(12px,2svh,22px) auto 0;max-width:max(360px,calc((92svh - 332px)*16/9))}
+.stage .series{width:100%;justify-self:center;scroll-margin-top:var(--index-height);max-width:max(360px,calc((92svh - var(--index-height) - 136px)*16/9))}
 .parts,.drive-links{display:flex;gap:16px;align-items:center}
 .parts{gap:6px;border-bottom:1px solid var(--rule)}
 .parts button{font-size:16px;padding:12px 20px;font-weight:500;border-bottom:3px solid transparent;color:#bbb}
 .parts button span{font-size:12px;color:#aaa;margin-left:4px;font-variant-numeric:tabular-nums}
 .parts button:is([aria-pressed=true],:hover){color:white;border-color:var(--accent)}
 .player{margin:15px 0 6px;border-radius:10px;overflow:hidden;background:#060608;aspect-ratio:16/9}
+.player:has(iframe){width:100%;min-height:200px}
 .player iframe,.poster,.poster img{display:block;border:0;width:100%;height:100%}
 .poster{position:relative}
 .poster img{object-fit:cover}
