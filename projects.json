@@ -124,6 +124,7 @@
     "cover": "sundew-team-hd.jpg",
     "photo": "sundew-team-hd.jpg",
     "deck": "https://canva.link/d7e6oya209sgm31",
+    "deckInCaseOnly": true,
     "parts": [
       {
         "url": "https://drive.google.com/file/d/1Kor6ffcLfxDEijpDbSfAreWWnfMo2qHX/view",
