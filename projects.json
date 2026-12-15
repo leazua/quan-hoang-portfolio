@@ -430,6 +430,8 @@
     ],
     "demo": "https://vnpt-ai-hackathon-meetmate.vercel.app/",
     "repo": "https://github.com/PhuocDang2104/vnpt_ai_hackathon_meetmate",
+    "deck": "https://drive.google.com/file/d/1UPDvrK8p-zHu7vQEAWMrqB7o0avVU3w7/view?usp=drivesdk",
+    "deckInCaseOnly": true,
     "recording": {
       "file": "meetmate-demo.mp4",
       "poster": "meetmate-preview.webp",
