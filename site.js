@@ -166,7 +166,7 @@ function setupEntrances(){
     '.band','.project','#affiliations-title','.logo-window',
     'main .section h2','.about figure','.about p','.about .under',
     '.section-title > a','.school','.study-title','main details',
-    '.gallery > button','.milestones p','.cert-show > button','.certs li',
+    '.gallery > button','.cert-show > button','.certs li',
     '.quotes','.quote-controls','.contact > *','#contact .end'
   ]
   for(const element of document.querySelectorAll(targets.join(','))){
@@ -693,7 +693,7 @@ for(const item of document.querySelectorAll('.gallery button, .cert-show button,
   if(proof)img.src=proof.hasAttribute('data-cover')?$('.project.'+slug+' .scene').src:proof.src
   const caption=item.closest('figure')?.querySelector('figcaption') || item.querySelector('small')
   const full=img.dataset.full || proof?.dataset.full || img.src
-  sources[slug]={src:full,thumb:img.src,alt:img.alt,caption:item.closest('.cert-show')?img.alt:caption.textContent}
+  sources[slug]={src:full,thumb:img.src,alt:img.alt,caption:item.dataset.caption || (item.closest('.cert-show')?img.alt:caption.textContent)}
 }
 function selectPart(btn){
   if(!btn || btn.getAttribute('aria-pressed')==='true')return
