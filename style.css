@@ -624,6 +624,10 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
 .story figure button{display:block;width:100%;cursor:zoom-in}
 .story video,.story figure img{width:100%;border-radius:8px}
 .story video{aspect-ratio:16/9;background:#000}
+.stage figure.walkthrough{
+  width:min(100%,max(300px,calc((92svh - var(--index-height) - 88px) * 16 / 9)));
+  justify-self:center;scroll-margin-top:var(--index-height)
+}
 .story figcaption{margin-top:16px;line-height:1.6;font-size:13px;color:#bbb;font-weight:400;text-transform:none;letter-spacing:0}
 .story figcaption .icon{color:var(--accent)}
 .story .proof{display:flex;align-items:center;gap:20px;width:100%;border-top:1px solid var(--rule);padding:var(--row-gap) 0;margin-top:var(--section-gap)}

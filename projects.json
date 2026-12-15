@@ -430,7 +430,12 @@
     ],
     "demo": "https://vnpt-ai-hackathon-meetmate.vercel.app/",
     "repo": "https://github.com/PhuocDang2104/vnpt_ai_hackathon_meetmate",
-    "video": "https://youtu.be/IMpXa9LNnB0",
+    "recording": {
+      "file": "meetmate-demo.mp4",
+      "poster": "meetmate-preview.webp",
+      "label": "MeetMate walkthrough with Vietnamese narration",
+      "caption": "MeetMate demo · 1 min 59 sec · From the meeting agenda to live notes, action items and meeting minutes."
+    },
     "figure": "meetmate-live.png",
     "caption": "MeetMate prototype from Team SAVINAI’s proposal, p. 10. The right panel separates suggested actions, decisions and risks for review."
   }

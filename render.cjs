@@ -85,9 +85,18 @@ const series = p => [
   ...p.parts.map(({url},i)=>out(url,'Part '+(i+1))),
   '</div></section>'
 ].join('')
-const demo = p => p.parts ? series(p) :
-  '<figure class="recording"><video controls muted playsinline preload="none" aria-label="Estagent room tour, silent demo excerpt" poster="'+web('estagent-preview-800.webp')+'" src="'+web(p.recording)+'"></video>'+
-  '<figcaption>30-second excerpt from our team demo. The viewer moves from a room panorama to the connected floor plan.</figcaption></figure>'
+function demo(p){
+  if(p.parts)return series(p)
+  if(!p.recording)return ''
+  const {file,poster,label,caption,muted}=typeof p.recording==='string' ? {
+    file:p.recording,poster:'estagent-preview-800.webp',muted:true,
+    label:'Estagent room tour, silent demo excerpt',
+    caption:'30-second excerpt from our team demo. The viewer moves from a room panorama to the connected floor plan.'
+  } : p.recording
+  const kind=p.demo?'recording walkthrough':'recording'
+  return '<figure class="'+kind+'"><video controls'+(muted?' muted':'')+' playsinline preload="none" aria-label="'+label+'" poster="'+web(poster)+'" src="'+web(file)+'"></video>'+
+    '<figcaption>'+caption+'</figcaption></figure>'
+}
 const pairs = (type,items) => items ? '<dl class="'+type+'">'+items.map(([term,description])=>
   '<div><dt>'+term+'</dt><dd>'+description+'</dd></div>').join('')+'</dl>' : ''
 const chapters = ['Desk Research','Interview','Problem Statement','Product']
@@ -117,7 +126,7 @@ const stage = (p,s,i) => [
   '</div>',
   s.media==='figure' ? '<figure><button data-evidence="'+p.slug+'" aria-haspopup="dialog" aria-label="Enlarge '+p.name+' image"><img decoding="async" '+imageSource(webBuild&&p.figure==='meetmate-live.png'?'meetmate-live-1152.webp':p.figure,p.figure)+' alt="'+p.caption+'"></button>'+
     '<figcaption>'+p.caption+' '+arrow+'</figcaption></figure>' : '',
-  s.media==='demo' ? demo(p) : '',
+  s.label==='Product' ? demo(p) : '',
   s.evaluation ? [
     '<h5 class="subhead">'+s.evaluation.heading+'</h5>',
     '<div class="narrative">'+paragraphs(s.evaluation.body),
