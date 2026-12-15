@@ -43,9 +43,10 @@ const cta = (p,inside=false) => {
   const showWatch = (p.recording || p.parts) && (inside || !p.demo)
   return [
     showWatch ? '<button class="pill" '+(inside?'data-watch':'data-open="'+p.slug+'" data-play')+'>Watch demo'+arrow+'</button>' : '',
+    p.video && !p.demo ? out(p.video,'Watch demo','pill') : '',
     p.demo ? out(p.demo,'Live demo',showWatch?'ghost':'pill') : '',
     p.repo ? out(p.repo,'GitHub','ghost') : '',
-    p.video && inside ? out(p.video,'Video','ghost') : ''
+    p.video && p.demo && inside ? out(p.video,'Video','ghost') : ''
   ].join('')
 }
 const coverFile=p=>webBuild && ['estagent','sundew','greenflow'].includes(p.slug)
