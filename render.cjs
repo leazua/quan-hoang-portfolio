@@ -46,6 +46,7 @@ const cta = (p,inside=false) => {
     p.video && !p.demo ? out(p.video,'Watch demo','pill') : '',
     p.demo ? out(p.demo,'Live demo',showWatch?'ghost':'pill') : '',
     p.deck && inside ? out(p.deck,'View deck','ghost deck') : '',
+    p.proposal && inside ? out(p.proposal,'View proposal','ghost deck proposal') : '',
     p.repo ? out(p.repo,'GitHub','ghost') : '',
     p.video && p.demo && inside ? out(p.video,'Video','ghost') : ''
   ].join('')

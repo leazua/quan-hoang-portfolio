@@ -757,6 +757,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
  .story:has(.series, .deck) .actions>*{font-size:10px;padding:0 6px;gap:3px}
 }
 @media(max-width:355px){
+ .story .actions:has(.proposal)>*{padding-inline:4px}
  .project .actions{margin-inline:-9px;gap:4px}
 }
 @media(max-width:340px){
