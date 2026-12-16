@@ -313,7 +313,7 @@ h3{letter-spacing:-.045em;font-weight:500;line-height:1.04}
 .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:24px}.actions .ghost{border:1px solid #aaa}.read{padding:0 10px}
 .project .actions{margin-top:clamp(26px,2.4vw,34px)}
 .prize{display:grid;gap:7px;margin-inline:var(--card-pad);padding:22px 0 var(--card-pad-y);border-top:1px solid var(--rule)}
-.competition{text-wrap:balance}
+.competition,.prize strong,.proof span{text-wrap:balance}
 .prize strong{font-size:clamp(15px,1.45vw,20px);font-weight:500;letter-spacing:-.035em}.prize span{font-size:13px;color:#ccc}
 @media(min-width:1000px){
  .project-info p{min-height:4lh}
@@ -703,7 +703,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
  .project{--card-pad:20px;--card-pad-y:24px}
  .project h3{font-size:clamp(32px,9vw,37px);margin:0 0 16px -.05em}
  .actions{gap:7px;margin-top:20px}.actions>*{min-height:42px;font-size:10.5px;gap:5px;padding:0 10px}.actions .read{padding:0 2px;margin-left:1px}
- .prize{gap:6px;padding-top:19px}.prize strong{font-size:15px}
+ .prize{gap:6px;padding-top:19px}.prize strong{font-size:clamp(13px,4vw - .6px,15px)}
  .gallery img{border-radius:8px}.gallery span{font-size:22px}
  .certs li{gap:12px}
  #viewer{--inset:clamp(16px,6.15vw,32px);--top-space:32px;--section-gap:36px;--row-gap:22px;--index-height:90px;--close-top:30px}
@@ -774,7 +774,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
  .project .actions{gap:4px}
 }
 @media(max-width:340px){
- .prize strong{font-size:14px}
+ .prize strong{letter-spacing:-.05em}
  .story .actions>*{padding:0 7px;gap:4px}
  .story:has(.series, .deck) .actions{margin-inline:-9px;gap:4px}
 }
