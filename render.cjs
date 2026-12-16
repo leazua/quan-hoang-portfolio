@@ -153,7 +153,7 @@ const detail = projects.map((p,i)=>[
   chapterIndex(p),
   ...p.sections.map((s,j)=>stage(p,s,j)),
   ...(p.awards || [p]).map(a=>
-    '<button class="proof" data-photo="'+a.slug+'"><img '+proofImage(a)+' alt="'+a.alt+'"><span>'+a.award+' '+arrow+'</span></button>'),
+    '<button type="button" class="proof" aria-haspopup="dialog" data-photo="'+a.slug+'"><img '+proofImage(a)+' alt="'+a.alt+'"><span>'+a.award+' '+arrow+'</span></button>'),
   '<button class="next" data-open="'+projects[(i+1)%projects.length].slug+'">Next project <span>'+projects[(i+1)%projects.length].name+' '+arrow+'</span></button>',
   '</article></template>'
 ].join('')).join('\n')

@@ -350,11 +350,24 @@
     "event": "VNPT AI Hackathon",
     "team": "SAVINAI",
     "ranking": "Top 3 of 400+ · LPBank winner",
-    "award": "3rd overall out of 400+ teams · LPBank winner",
     "cover": "MeetMate-VNPT-2025.jpg",
-    "thumbnail": "MeetMate-LPBank-Winner-2025-thumb.webp",
-    "photo": "MeetMate-LPBank-Winner-2025.webp",
-    "alt": "LPBank winner announcement for the VNPT AI Hackathon 2025.",
+    "coverAlt": "The MeetMate team at the 2025 VNPT AI Hackathon award ceremony.",
+    "awards": [
+      {
+        "slug": "meetmate",
+        "award": "LPBank winner",
+        "thumbnail": "MeetMate-LPBank-Winner-2025-thumb.webp",
+        "photo": "MeetMate-LPBank-Winner-2025.webp",
+        "alt": "LPBank winner announcement for the VNPT AI Hackathon 2025."
+      },
+      {
+        "slug": "vnpt",
+        "award": "3rd in Track 1 · VNPT AI Hackathon",
+        "thumbnail": "MeetMate-VNPT-2025-certificate-thumb.webp",
+        "photo": "MeetMate-VNPT-2025-certificate.webp",
+        "alt": "VNPT AI Hackathon 2025 Certificate of Achievement for Hoàng Minh Quân, 2nd Runner-up of Track 1"
+      }
+    ],
     "one": "People could leave a meeting with a transcript and still disagree about who owned the next task. I mapped where that handoff broke down.",
     "title": "Who agreed to send the revised proposal by Friday?",
     "lead": "Everyone remembers Friday. Ask who took the task and you might hear three different answers. I built the MeetMate pitch around the moment a suggestion becomes someone’s responsibility.",
