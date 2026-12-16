@@ -36,22 +36,16 @@ const web = name => {
   return url
 }
 const arrow = '<svg aria-hidden="true" class="icon"><use href="#arrow"/></svg>'
-const playIcon = '<svg aria-hidden="true" class="play-icon" width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><path d="M1 0 10 5 1 10Z"/></svg>'
 const closeIcon = '<span aria-hidden="true">×</span><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
-const out = (url,name,cl='',icon=arrow) => '<a class="'+cl+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+name+icon+'</a>'
+const out = (url,name,cl='') => '<a class="'+cl+'" href="'+url+'" target="_blank" rel="noopener noreferrer">'+name+arrow+'</a>'
 const profile = 'https://www.linkedin.com/in/quan-hoang-936356334/'
-const cta = (p,inside=false) => {
-  const showWatch = (p.recording || p.parts) && (inside || !p.demo)
-  return [
-    showWatch ? '<button class="pill" '+(inside?'data-watch':'data-open="'+p.slug+'" data-play')+'>Watch demo'+playIcon+'</button>' : '',
-    p.video && !p.demo ? out(p.video,'Watch demo','pill',playIcon) : '',
-    p.demo ? out(p.demo,'Live demo',showWatch?'ghost':'pill') : '',
-    p.deck && inside ? out(p.deck,'View deck','ghost deck') : '',
-    p.proposal && inside ? out(p.proposal,'View proposal','ghost deck proposal') : '',
-    p.repo ? out(p.repo,'GitHub','ghost') : '',
-    p.video && p.demo && inside ? out(p.video,'Video','ghost') : ''
-  ].join('')
-}
+const repoLink = p => p.repo ? out(p.repo,'GitHub','ghost') : ''
+const caseLinks = p => [
+  p.demo ? out(p.demo,'Live demo','ghost') : '',
+  p.deck ? out(p.deck,'View deck','ghost') : '',
+  p.proposal ? out(p.proposal,'View proposal','ghost') : '',
+  repoLink(p)
+].join('')
 const coverFile=p=>webBuild && ['estagent','sundew','greenflow'].includes(p.slug)
   ? path.parse(p.cover).name+'-1440.webp' : p.cover
 // Display-sized previews keep high-resolution originals available on demand.
@@ -77,21 +71,28 @@ const works = projects.map(p=>[
   '<div class="project-info">',
   projectHeading(p),
   '<p>'+p.one+'</p>',
-  '<div class="actions">'+cta(p)+'<button data-open="'+p.slug+'" class="read">Case study '+arrow+'</button></div></div>',
+  '<div class="actions"><button type="button" class="pill" data-open="'+p.slug+'" aria-haspopup="dialog" aria-controls="viewer" aria-label="View Project: '+p.name+'">View Project '+arrow+'</button>'+repoLink(p)+'</div></div>',
   '<div class="prize"><strong>'+p.ranking+'</strong>'+competition(p)+'</div></article>'
 ].join('')).join('\n')
-const series = p => [
-  '<section class="recording series" aria-label="'+p.name+' videos">',
-  '<div class="parts" role="group" aria-label="Select a video">',
-  ...p.parts.map(({url,duration},i)=>'<button type="button" data-part="'+(i+1)+'" data-src="'+url.replace(/\/view$/, '/preview')+'" aria-pressed="false">Part '+(i+1)+' <span>'+duration+'</span></button>'),
-  '</div>',
-  '<div class="player"><button type="button" class="poster" data-watch aria-label="Watch '+p.name+' part 1"><img src="'+web(p.poster)+'" alt=""><span>Watch part 1'+playIcon+'</span></button></div>',
-  '<div class="drive-links"><span>Open in Google Drive</span>',
-  ...p.parts.map(({url},i)=>out(url,'Part '+(i+1))),
-  '</div></section>'
-].join('')
+// The iframe stays inert in the project template until the dialog opens.
+function driveDemo(p){
+  const clips = p.parts || [{url:p.video}]
+  const multiple = clips.length>1
+  const preview = url => url.replace(/\/view(?:\?.*)?$/, '/preview')
+  const title = p.name+' demo'+(multiple?' · Part 1':'')
+  return [
+    '<section class="recording drive" aria-label="'+p.name+' demo">',
+    multiple ? '<div class="parts" role="group" aria-label="Select a video">'+clips.map(({url,duration},i)=>
+      '<button type="button" data-part="'+(i+1)+'" data-src="'+preview(url)+'" aria-pressed="'+(i===0)+'">Part '+(i+1)+' <span>'+duration+'</span></button>'
+    ).join('')+'</div>' : '',
+    '<div class="player"><iframe title="'+title+'" src="'+preview(clips[0].url)+'" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe></div>',
+    '<div class="drive-links">',
+    multiple ? '<span>Open in Google Drive</span>'+clips.map(({url},i)=>out(url,'Part '+(i+1))).join('') : out(p.video,'Open in Google Drive'),
+    '</div></section>'
+  ].join('')
+}
 function demo(p){
-  if(p.parts)return series(p)
+  if(p.parts || p.video)return driveDemo(p)
   if(!p.recording)return ''
   const walkthrough=typeof p.recording==='object'
   const {file,poster,label,caption,muted}=walkthrough ? p.recording : {
@@ -99,8 +100,7 @@ function demo(p){
     label:'Estagent room tour, silent demo excerpt',
     caption:'30-second excerpt from our team demo. The viewer moves from a room panorama to the connected floor plan.'
   }
-  const kind=walkthrough?'recording walkthrough':'recording'
-  return '<figure class="'+kind+'"><video controls'+(muted?' muted':'')+' playsinline preload="none" aria-label="'+label+'" poster="'+web(poster)+'" src="'+web(file)+'"></video>'+
+  return '<figure class="recording"><video controls'+(muted?' muted':'')+' playsinline preload="none" aria-label="'+label+'" poster="'+web(poster)+'" src="'+web(file)+'"></video>'+
     '<figcaption>'+caption+'</figcaption></figure>'
 }
 const pairs = (type,items) => items ? '<dl class="'+type+'">'+items.map(([term,description])=>
@@ -132,7 +132,6 @@ const stage = (p,s,i) => [
   '</div>',
   s.media==='figure' ? '<figure><button data-evidence="'+p.slug+'" aria-haspopup="dialog" aria-label="Enlarge '+p.name+' image"><img decoding="async" '+imageSource(webBuild&&p.figure==='meetmate-live.png'?'meetmate-live-1152.webp':p.figure,p.figure)+' alt="'+p.caption+'"></button>'+
     '<figcaption>'+p.caption+' '+arrow+'</figcaption></figure>' : '',
-  s.label==='Product' ? demo(p) : '',
   s.evaluation ? [
     '<h5 class="subhead">'+s.evaluation.heading+'</h5>',
     '<div class="narrative">'+paragraphs(s.evaluation.body),
@@ -148,7 +147,8 @@ const detail = projects.map((p,i)=>[
   '<template id="case-'+p.slug+'"><article class="story">',
   '<h2 id="story-title">'+p.name+'<i aria-hidden="true">_</i></h2>',
   '<div class="byline"><div class="meta"><span>Product Owner</span><span>'+p.team+'</span>'+competition(p)+'</div>',
-  '<div class="actions">'+cta(p,true)+'</div></div>',
+  '<div class="actions">'+caseLinks(p)+'</div></div>',
+  demo(p),
   '<h3>'+p.title+'</h3><p class="lead">'+p.lead+'</p>',
   chapterIndex(p),
   ...p.sections.map((s,j)=>stage(p,s,j)),

@@ -698,17 +698,15 @@ for(const item of document.querySelectorAll('.gallery button, .cert-show button,
 }
 function selectPart(btn){
   if(!btn || btn.getAttribute('aria-pressed')==='true')return
-  const series=btn.closest('.series')
+  const series=btn.closest('.drive')
   for(const part of series.querySelectorAll('[data-part]')){
     part.setAttribute('aria-pressed',String(part===btn))
   }
-  const player=document.createElement('iframe')
-  player.title=content.querySelector('h2').textContent.replace('_','')+' · Part '+btn.dataset.part
-  player.allow='fullscreen; autoplay; encrypted-media; picture-in-picture'
-  player.allowFullscreen=true
-  player.referrerPolicy='no-referrer'
+  const previous=series.querySelector('iframe')
+  const player=previous.cloneNode(false)
+  player.title=series.getAttribute('aria-label')+' · Part '+btn.dataset.part
   player.src=btn.dataset.src
-  series.querySelector('.player').replaceChildren(player)
+  previous.replaceWith(player)
 }
 function showDialog(dialog){
   if(dialog.open)return
@@ -765,7 +763,7 @@ function goToChapter(button){
   stage.focus({preventScroll:true})
   content.scrollTo({top,behavior:reduced.matches || !animate?'instant':'smooth'})
 }
-function openCase(slug,autoplay){
+function openCase(slug){
   const template=document.getElementById('case-'+slug)
   if(!(template instanceof HTMLTemplateElement))return
   updateCaseLink(slug)
@@ -773,18 +771,10 @@ function openCase(slug,autoplay){
   content.replaceChildren(template.content.cloneNode(true))
   const cover=content.querySelector('img[data-cover]')
   if(cover)cover.src=sources[slug].thumb
-  if(autoplay && content.querySelector('.recording')){
-    content.querySelector('.byline').after(content.querySelector('.recording'))
-    content.querySelector('.actions [data-watch]')?.remove()
-  }
   showDialog(viewer)
   content.scrollTo({top:0,behavior:'instant'})
   markChapter()
   closeProject.focus({preventScroll:true})
-  if(autoplay){
-    content.querySelector('video')?.play().catch(()=>{})
-    selectPart(content.querySelector('[data-part]'))
-  }
 }
 const zoom=box.querySelector('.zoom'),pan=box.querySelector('.pan')
 function zoomImage(on){
@@ -807,19 +797,10 @@ document.addEventListener('click',event=>{
   if(!btn)return
   if(btn.dataset.open){
     viewer.classList.toggle('pointer-open',mobileLayout.matches && event.detail>0)
-    openCase(btn.dataset.open,btn.hasAttribute('data-play'))
+    openCase(btn.dataset.open)
   }
   else if(btn.hasAttribute('data-chapter'))goToChapter(btn)
   else if(btn.dataset.part)selectPart(btn)
-  else if(btn.hasAttribute('data-watch')){
-    const video=content.querySelector('.recording video')
-    const target=video || content.querySelector('[data-part][aria-pressed="true"]') || content.querySelector('[data-part]')
-    if(!target)return
-    if(video)video.play().catch(()=>{})
-    else selectPart(target)
-    target.focus({preventScroll:true})
-    target.closest('.recording').scrollIntoView({block:'center',behavior:reduced.matches || !animate?'instant':'smooth'})
-  }
   else if(btn.dataset.photo)showPhoto(sources[btn.dataset.photo])
   else if(btn.dataset.evidence){
     const img=btn.querySelector('img') || btn.nextElementSibling.content.querySelector('img')
@@ -843,7 +824,7 @@ viewer.addEventListener('close',()=>{
   updateCaseLink(null)
 })
 const requestedCase=new URLSearchParams(location.search).get('case')
-if(requestedCase)openCase(requestedCase,false)
+if(requestedCase)openCase(requestedCase)
 
 function setupSmoothScroll(){
   const steps=[], duration=600
