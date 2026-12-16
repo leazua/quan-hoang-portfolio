@@ -77,7 +77,7 @@ const works = projects.map(p=>[
   projectHeading(p),
   '<p>'+p.one+'</p>',
   '<div class="actions">'+cta(p)+'<button data-open="'+p.slug+'" class="read">Case study '+arrow+'</button></div></div>',
-  '<div class="prize"><strong>'+p.award+'</strong>'+competition(p)+'</div></article>'
+  '<div class="prize"><strong>'+p.ranking+'</strong>'+competition(p)+'</div></article>'
 ].join('')).join('\n')
 const series = p => [
   '<section class="recording series" aria-label="'+p.name+' videos">',
