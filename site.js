@@ -297,6 +297,89 @@ function setupCursorTrail(canvas){
   return clear
 }
 const clearCursorTrail=setupCursorTrail($('#cursor-trail'))
+
+// Lift the edge nearest the pointer. Only moving cards need a frame.
+function setupCardTilt(){
+  const fine=matchMedia('(min-width:801px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
+  const active=new Map()
+  let frame=0, last=0, enabled=false
+  let mouseX, mouseY
+  function schedule(){
+    if(!frame)frame=requestAnimationFrame(draw)
+  }
+  function draw(now){
+    frame=0
+    const dt=last?Math.min(50,now-last):16
+    last=now
+    for(const [card,s] of active){
+      const ease=1-Math.exp(-dt/(s.leaving?82:55))
+      s.x+=(s.tx-s.x)*ease
+      s.y+=(s.ty-s.y)*ease
+      const settled=Math.max(Math.abs(s.x-s.tx),Math.abs(s.y-s.ty))<.015
+      if(settled && s.leaving){
+        card.style.removeProperty('transform')
+        active.delete(card)
+        continue
+      }
+      if(!settled)schedule()
+      card.style.transform='perspective('+s.depth+'px) rotateX('+s.x.toFixed(3)+'deg) rotateY('+s.y.toFixed(3)+'deg)'
+    }
+    if(!frame)last=0
+  }
+  const unit=v=>Math.max(-1,Math.min(1,2*v-1))
+  function move(e){
+    if(!enabled || e.pointerType!=='mouse' || e.buttons || !fine.matches)return
+    // WebKit can emit pointermove as the page scrolls under a stationary mouse.
+    if(e.clientX===mouseX && e.clientY===mouseY)return
+    mouseX=e.clientX
+    mouseY=e.clientY
+    const card=e.currentTarget
+    let s=active.get(card)
+    if(!s){
+      // Use the layout box so the entrance animation and tilt cannot shift the center.
+      const origin=card.offsetParent.getBoundingClientRect()
+      const w=card.offsetWidth, h=card.offsetHeight
+      s={left:origin.left+scrollX+card.offsetLeft,top:origin.top+scrollY+card.offsetTop,
+        w,h,depth:Math.max(840,w*1.12),x:0,y:0}
+      active.set(card,s)
+    }
+    s.tx=unit((e.pageY-s.top)/s.h)*3.5
+    s.ty=-unit((e.pageX-s.left)/s.w)*2.6
+    if(s.leaving!==false)window.addEventListener('scroll',settle,{passive:true,once:true})
+    s.leaving=false
+    schedule()
+  }
+  function release(card){
+    const s=active.get(card)
+    if(!s || s.leaving)return
+    s.tx=s.ty=0
+    s.leaving=true
+    schedule()
+  }
+  function settle(){
+    for(const card of active.keys())release(card)
+  }
+  function clear(){
+    cancelAnimationFrame(frame)
+    frame=last=0
+    mouseX=mouseY=undefined
+    window.removeEventListener('scroll',settle)
+    for(const card of active.keys())card.style.removeProperty('transform')
+    active.clear()
+  }
+  for(const card of document.querySelectorAll('.stack > .project')){
+    card.addEventListener('pointermove',move,{passive:true})
+    card.addEventListener('pointerleave',()=>release(card))
+    card.addEventListener('pointercancel',()=>release(card))
+  }
+  for(const type of ['blur','resize','pagehide'])window.addEventListener(type,clear)
+  fine.addEventListener('change',clear)
+  return on=>{
+    enabled=on
+    if(!on)clear()
+  }
+}
+const setTiltMotion=setupCardTilt()
 const setInkMotion=setupInk($('#contact'))
 function setupQuotes(){
   const rail=$('.quotes'), controls=$('.quote-controls'), toggle=$('.quote-motion')
@@ -618,6 +701,7 @@ function updateMotion(){
     finishEntrances()
   }
   const running=animate && !dialogOpen && !document.hidden
+  setTiltMotion(running)
   setInkMotion(running)
   setMistMotion(running)
   band.classList.toggle('paused',!running)
