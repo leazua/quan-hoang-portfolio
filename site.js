@@ -689,7 +689,7 @@ closeProject.addEventListener('touchend',event=>{
 const sources={}
 for(const item of document.querySelectorAll('.gallery button, .cert-show button, .study button[data-photo]')){
   const img=item.querySelector('img'),slug=item.dataset.photo
-  const proof=$('#case-'+slug)?.content.querySelector('.proof img') || (slug==='vnpt'?$('.meetmate .scene'):null)
+  const proof=$('#case-'+slug)?.content.querySelector('.proof img')
   if(proof)img.src=proof.hasAttribute('data-cover')?$('.project.'+slug+' .scene').src:proof.src
   const caption=item.closest('figure')?.querySelector('figcaption') || item.querySelector('small')
   const full=img.dataset.full || proof?.dataset.full || img.src

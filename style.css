@@ -424,6 +424,7 @@ table{border-collapse:collapse;margin:26px 0;width:100%;font-variant-numeric:tab
 .gallery img{display:block;width:100%;aspect-ratio:1.5;object-fit:cover;border-radius:6px;background:#202020}
 .gallery [data-photo=estagent] img{object-fit:contain;background:#19181b}
 .gallery :is([data-photo=greenflow],[data-photo=minute]) img{object-fit:contain;background:#fff}
+.gallery [data-photo=vnpt] img{object-fit:contain;background:#110d49}
 .gallery [data-photo=avocado] img{object-position:50% 42%}
 .gallery span,.proof span{display:flex;align-items:center;justify-content:space-between;font-size:clamp(21px,1.9vw,26px);letter-spacing:-.035em;margin-top:12px}
 .gallery .icon,.proof .icon{width:.74em}
