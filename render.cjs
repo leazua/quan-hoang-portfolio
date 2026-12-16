@@ -60,6 +60,7 @@ function imageSource(display,original=display){
   return 'src="'+web(display)+'"'+full
 }
 function proofImage(p){
+  if(p.thumbnail)return imageSource(p.thumbnail,p.photo)
   if(p.cover!==p.photo)return imageSource(p.photo)
   return 'data-cover'+(coverFile(p)===p.photo?'':' data-full="'+web(p.photo)+'"')
 }
@@ -151,7 +152,8 @@ const detail = projects.map((p,i)=>[
   '<h3>'+p.title+'</h3><p class="lead">'+p.lead+'</p>',
   chapterIndex(p),
   ...p.sections.map((s,j)=>stage(p,s,j)),
-  '<button class="proof" data-photo="'+p.slug+'"><img '+proofImage(p)+' alt="'+p.alt+'"><span>'+p.award+' '+arrow+'</span></button>',
+  ...(p.awards || [p]).map(a=>
+    '<button class="proof" data-photo="'+a.slug+'"><img '+proofImage(a)+' alt="'+a.alt+'"><span>'+a.award+' '+arrow+'</span></button>'),
   '<button class="next" data-open="'+projects[(i+1)%projects.length].slug+'">Next project <span>'+projects[(i+1)%projects.length].name+' '+arrow+'</span></button>',
   '</article></template>'
 ].join('')).join('\n')

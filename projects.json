@@ -122,9 +122,24 @@
     "event": "MoMo TechDay",
     "team": "MINT",
     "ranking": "Best Anti-Fraud Solution · Top 5 of 356",
-    "award": "Best Anti-Fraud Solution · Top 5 out of 356 teams",
     "cover": "sundew-team-hd.jpg",
-    "photo": "sundew-team-hd.jpg",
+    "coverAlt": "Team MINT on stage with two award boards at MoMo TechDay 2026.",
+    "awards": [
+      {
+        "slug": "sundew",
+        "award": "Best Anti-Fraud Solution",
+        "thumbnail": "Sundew-MoMo-Anti-Fraud-2026-thumb.webp",
+        "photo": "Sundew-MoMo-Anti-Fraud-2026.webp",
+        "alt": "MoMo Tech Contest 2026 Best Anti-Fraud Solution certificate for Hoàng Minh Quân, team MINT."
+      },
+      {
+        "slug": "sundew-finalist",
+        "award": "Outstanding Finalist · Top 5 out of 356 teams",
+        "thumbnail": "Sundew-MoMo-Finalist-2026-thumb.webp",
+        "photo": "Sundew-MoMo-Finalist-2026.webp",
+        "alt": "MoMo Tech Contest 2026 Outstanding Finalist certificate for Hoàng Minh Quân, team MINT."
+      }
+    ],
     "deck": "https://canva.link/d7e6oya209sgm31",
     "deckInCaseOnly": true,
     "parts": [
@@ -138,7 +153,6 @@
       }
     ],
     "poster": "sundew.webp",
-    "alt": "Team MINT on stage with two award boards at MoMo TechDay 2026.",
     "one": "Our AI decoy asks scammers where to send the money. I paired each account number with the original request for investigators to review.",
     "title": "What could an investigator verify before the next transfer?",
     "lead": "I mapped the gap between a caller asking for money and a bank learning about it. I chose the original payment request as the first piece of evidence our prototype would capture.",
@@ -338,8 +352,9 @@
     "ranking": "Top 3 of 400+ · LPBank winner",
     "award": "3rd overall out of 400+ teams · LPBank winner",
     "cover": "MeetMate-VNPT-2025.jpg",
-    "photo": "MeetMate-LPBank-2025.jpg",
-    "alt": "MeetMate receiving the LPBank sponsor prize at the VNPT AI Hackathon.",
+    "thumbnail": "MeetMate-LPBank-Winner-2025-thumb.webp",
+    "photo": "MeetMate-LPBank-Winner-2025.webp",
+    "alt": "LPBank winner announcement for the VNPT AI Hackathon 2025.",
     "one": "People could leave a meeting with a transcript and still disagree about who owned the next task. I mapped where that handoff broke down.",
     "title": "Who agreed to send the revised proposal by Friday?",
     "lead": "Everyone remembers Friday. Ask who took the task and you might hear three different answers. I built the MeetMate pitch around the moment a suggestion becomes someone’s responsibility.",

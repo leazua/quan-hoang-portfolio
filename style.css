@@ -419,12 +419,15 @@ table{border-collapse:collapse;margin:26px 0;width:100%;font-variant-numeric:tab
  .study .skills{margin-top:1.2em;font-size:11px}
  .study table{font-size:13px}
 }
-.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:min(3.2vw,44px) clamp(16px,5vw - 48px,24px)}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:min(3.2vw,44px) clamp(16px,5vw - 48px,24px)}
 .gallery button{align-self:start;container-type:inline-size}
-.gallery img{display:block;width:100%;aspect-ratio:1.5;object-fit:cover;border-radius:6px;background:#202020}
+.gallery img{display:block;width:100%;aspect-ratio:1.414;object-fit:cover;border-radius:6px;background:#202020}
 .gallery [data-photo=estagent] img{object-fit:contain;background:#19181b}
 .gallery :is([data-photo=greenflow],[data-photo=minute]) img{object-fit:contain;background:#fff}
 .gallery [data-photo=vnpt] img{object-fit:contain;background:#110d49}
+.gallery [data-photo|=sundew] img{object-fit:contain;background:#80094d}
+.gallery [data-photo=meetmate] img{object-fit:contain;background:#0b093c}
+.gallery [data-photo=logistics] img{object-fit:contain;background:#b9c8d0}
 .gallery [data-photo=avocado] img{object-position:50% 42%}
 .gallery span,.proof span{display:flex;align-items:center;justify-content:space-between;font-size:clamp(21px,1.9vw,26px);letter-spacing:-.035em;margin-top:12px}
 .gallery .icon,.proof .icon{width:.74em}
@@ -435,7 +438,7 @@ table{border-collapse:collapse;margin:26px 0;width:100%;font-variant-numeric:tab
 @container (width < 360px){
  .gallery [data-photo=greenflow] small{font-size:clamp(11.5px,4.15cqi,14px);letter-spacing:-.03em}
 }
-@media(max-width:1279px){
+@media(max-width:999px){
  .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 20px}
 }
 @media(max-width:639px){
@@ -649,6 +652,7 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(10px)}
 .story figcaption{margin-top:16px;line-height:1.6;font-size:13px;color:#bbb;font-weight:400;text-transform:none;letter-spacing:0}
 .story figcaption .icon{color:var(--accent)}
 .story .proof{display:flex;align-items:center;gap:20px;width:100%;border-top:1px solid var(--rule);padding:var(--row-gap) 0;margin-top:var(--section-gap)}
+.story .proof + .proof{margin-top:0}
 .proof img{width:clamp(80px,12vw,148px);border-radius:5px}
 .proof span{flex:1;font-size:20px;gap:12px;margin:0;line-height:1.25}
 .proof .icon{color:var(--accent)}
