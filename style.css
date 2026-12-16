@@ -422,6 +422,7 @@ table{border-collapse:collapse;margin:26px 0;width:100%;font-variant-numeric:tab
 .gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:min(3.2vw,44px) clamp(16px,5vw - 48px,24px)}
 .gallery button{align-self:start;container-type:inline-size}
 .gallery img{display:block;width:100%;aspect-ratio:1.5;object-fit:cover;border-radius:6px;background:#202020}
+.gallery [data-photo=estagent] img{object-fit:contain;background:#19181b}
 .gallery :is([data-photo=greenflow],[data-photo=minute]) img{object-fit:contain;background:#fff}
 .gallery [data-photo=avocado] img{object-position:50% 42%}
 .gallery span,.proof span{display:flex;align-items:center;justify-content:space-between;font-size:clamp(21px,1.9vw,26px);letter-spacing:-.035em;margin-top:12px}
