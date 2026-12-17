@@ -5,7 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080808">
 {{preloadFont}}
-<title>Quan Hoang's Portfolio</title>
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="author" content="Quan Hoang">
+<link rel="canonical" href="{{home}}">
+{{icon}}
+{{verify}}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quan Hoang">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{home}}">
+<meta property="og:image" content="{{portrait}}">
+<meta property="og:image:alt" content="Quan Hoang smiling under a tree">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{title}}">
+<meta name="twitter:description" content="{{description}}">
+<meta name="twitter:image" content="{{portrait}}">
+<meta name="twitter:image:alt" content="Quan Hoang smiling under a tree">
+<script type="application/ld+json">{{json}}</script>
 <script>
 // Refresh at the hero without changing direct links or Back/Forward navigation.
 if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
@@ -28,8 +46,6 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
   }), {once: true})
 }
 </script>
-<meta name="description" content="QUAN’s product portfolio. Explore product decisions behind Estagent, Sundew, GreenFlow and MeetMate, and my path from logistics at RMIT Vietnam to AI product management.">
-<link rel="icon" type="image/svg+xml" href="{{mark}}">
 <style>
 /* {{figtreeLicense}} */
 @font-face{font-family:Figtree;src:url("{{figtree-latin-400-normal.woff2}}") format("woff2");font-weight:400;font-display:swap}
@@ -71,7 +87,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
   <div class="social"><a href="{{profile}}" rel="noopener noreferrer" target="_blank">LinkedIn {{arrow}}</a><span>Ho Chi Minh City, VN</span></div>
  </div>
  <div class="portrait"><picture><img fetchpriority="high" decoding="async" src="{{quan.jpg}}" alt="QUAN walking down a staircase beside the sea."></picture></div>
- <h1 aria-label="QUAN">
+ <h1 aria-label="Quan Hoang (Hoàng Minh Quân)">
   <svg aria-hidden="true" viewBox="0 0 1300 314">
    <defs>
     <clipPath id="outer"><rect x="-20" y="-30" width="470" height="410"/><rect x="850" y="-30" width="470" height="410"/></clipPath><clipPath id="inner"><rect x="450" y="-30" width="400" height="410"/></clipPath>
@@ -343,7 +359,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
 </main>
 <footer class="section" id="contact" aria-labelledby="contact-title">
  <img class="ink-paper" src="{{midnight-ink.png}}" alt="" loading="lazy" decoding="async">
- <div class="contact">
+ <div class="contact" data-nosnippet>
   <p class="micro contact-label">
    <svg viewBox="0 0 90 70" aria-hidden="true"><path fill="none" stroke="url(#blue) var(--accent)" stroke-width="9" d="M4 22C34 -6 56 36 86 8M4 42C34 14 56 56 86 28M4 62C34 34 56 76 86 48"/></svg>
    Get in touch

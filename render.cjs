@@ -2,6 +2,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const {createHash}=require('node:crypto')
 const projects = require('./projects.json')
+const {metadata, publishDiscoveryFiles} = require('./seo.cjs')
 // Run directly for the static website, or import for a self-contained offline copy.
 const webBuild = require.main === module
 const dist = path.join(__dirname, 'dist')
@@ -204,11 +205,13 @@ const preloadFont=webBuild ? '<link rel="preload" as="font" type="font/woff2" hr
 const cloud=read('cloud.js').replace('__CLOUD_FRAGMENT__',()=>JSON.stringify(read('cloud.frag')))
 const flow=webBuild ? 'data-wide="'+web('flow.mp4')+'" data-portrait="'+web('flow-portrait.mp4')+'"' : 'src="'+web('flow.mp4')+'"'
 const mist='<div class="content-mist" aria-hidden="true"><span class="mist-left"></span><span class="mist-right"></span></div>'
-const data={mark,mist,works,logos,detail,thumbnails,badges,arrow,closeIcon,profile,figtreeLicense,preloadFont,cloud,flow,css:read('style.css'),js,
+const data={...metadata(projects, profile, webBuild, mark),
+  mark,mist,works,logos,detail,thumbnails,badges,arrow,closeIcon,profile,figtreeLicense,preloadFont,cloud,flow,css:read('style.css'),js,
   projectCount,certificateCount:certs.length}
 const output=read('layout.html').replace(/\{\{([\w.-]+)\}\}/g,(_,key)=> data[key] ?? web(key))
 
 if (webBuild) {
+  publishDiscoveryFiles(dist)
   fs.writeFileSync(path.join(dist, 'index.html'), output)
 } else {
   module.exports = {output, certs}
