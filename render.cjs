@@ -2,7 +2,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const {createHash}=require('node:crypto')
 const projects = require('./projects.json')
-const {metadata, publishDiscoveryFiles} = require('./seo.cjs')
+const {casePath, metadata, publishDiscoveryFiles} = require('./seo.cjs')
 // Run directly for the static website, or import for a self-contained offline copy.
 const webBuild = require.main === module
 const dist = path.join(__dirname, 'dist')
@@ -60,7 +60,10 @@ function proofImage(p){
   return 'data-cover'+(coverFile(p)===p.photo?'':' data-full="'+web(p.photo)+'"')
 }
 function projectHeading(p){
-  const title = '<h3 id="p-'+p.slug+'">'+p.name+'</h3>'
+  const name = webBuild
+    ? '<a href="'+casePath(p.slug)+'" aria-label="Read '+p.name+' case study">'+p.name+'</a>'
+    : p.name
+  const title = '<h3 id="p-'+p.slug+'">'+name+'</h3>'
   if(!p.deck || p.deckInCaseOnly)return title
   return '<div class="project-heading">'+title+out(p.deck,'View deck','micro deck-link')+'</div>'
 }
@@ -116,9 +119,12 @@ const chapterIndex = p => {
     '<button type="button" aria-controls="chapter-'+i+'" data-chapter="'+i+'"><span aria-hidden="true">'+chapterNo(i)+'</span>'+label+'</button>'
   ).join('')+'</nav>'
 }
-const stage = (p,s,i) => [
+const stage = (p,s,i,standalone=false) => {
+  const heading = standalone ? 'h2' : 'h4'
+  const sub = standalone ? 'h3' : 'h5'
+  return [
   '<section class="stage" id="chapter-'+i+'" aria-label="'+s.label+'" tabindex="-1">',
-  '<h4><span class="micro">'+s.label+'</span>'+s.heading+'</h4>',
+  '<'+heading+'><span class="micro">'+s.label+'</span>'+s.heading+'</'+heading+'>',
   '<div class="narrative">',
   paragraphs(s.body),
   s.sources ? '<div class="research-links">'+s.sources.map(([name,url])=>out(url,name,'research-source')).join('')+'</div>' : '',
@@ -127,23 +133,25 @@ const stage = (p,s,i) => [
   s.note ? '<p>'+s.note+'</p>' : '',
   s.question ? '<p class="design-question">'+s.question+'</p>' : '',
   s.steps ? '<ol class="workflow">'+s.steps.map(([name,line])=>
-    '<li><h5>'+name+'</h5><p>'+line+'</p></li>').join('')+'</ol>' : '',
-  s.media==='evidence' ? '<button class="interview-source" data-evidence="'+p.slug+'" aria-haspopup="dialog">'+p.evidenceLabel+' '+arrow+'</button>'+
+    '<li><'+sub+'>'+name+'</'+sub+'><p>'+line+'</p></li>').join('')+'</ol>' : '',
+  !standalone && s.media==='evidence' ? '<button class="interview-source" data-evidence="'+p.slug+'" aria-haspopup="dialog">'+p.evidenceLabel+' '+arrow+'</button>'+
     '<template class="evidence"><img src="'+web(p.evidence)+'" alt="'+p.evidenceText+'"></template>' : '',
   '</div>',
+  standalone && s.media==='figure' ? '<figure><img loading="lazy" decoding="async" src="/'+web(p.figure==='meetmate-live.png'?'meetmate-live-1152.webp':p.figure)+'" alt="'+p.caption+'"><figcaption>'+p.caption+'</figcaption></figure>' :
   s.media==='figure' ? '<figure><button data-evidence="'+p.slug+'" aria-haspopup="dialog" aria-label="Enlarge '+p.name+' image"><img decoding="async" '+imageSource(webBuild&&p.figure==='meetmate-live.png'?'meetmate-live-1152.webp':p.figure,p.figure)+' alt="'+p.caption+'"></button>'+
     '<figcaption>'+p.caption+' '+arrow+'</figcaption></figure>' : '',
   s.evaluation ? [
-    '<h5 class="subhead">'+s.evaluation.heading+'</h5>',
+    '<'+sub+' class="subhead">'+s.evaluation.heading+'</'+sub+'>',
     '<div class="narrative">'+paragraphs(s.evaluation.body),
     pairs('findings',s.evaluation.facts),
     pairs('examples',s.evaluation.examples),
     s.evaluation.note ? '<p>'+s.evaluation.note+'</p>' : '',
     '</div>'
   ].join('') : '',
-  s.next ? '<h5 class="subhead">What I’d test next</h5><div class="narrative">'+paragraphs(s.next)+'</div>' : '',
+  s.next ? '<'+sub+' class="subhead">What I’d test next</'+sub+'><div class="narrative">'+paragraphs(s.next)+'</div>' : '',
   '</section>'
-].join('')
+  ].join('')
+}
 const detail = projects.map((p,i)=>[
   '<template id="case-'+p.slug+'"><article class="story">',
   '<h2 id="story-title">'+p.name+'<i aria-hidden="true">_</i></h2>',
@@ -211,7 +219,9 @@ const data={...metadata(projects, profile, webBuild, mark),
 const output=read('layout.html').replace(/\{\{([\w.-]+)\}\}/g,(_,key)=> data[key] ?? web(key))
 
 if (webBuild) {
-  publishDiscoveryFiles(dist)
+  const {publishCasePages} = require('./case-pages.cjs')
+  publishCasePages({dist, projects, cover: p => web(coverFile(p)), stage, profile})
+  publishDiscoveryFiles(dist, projects)
   fs.writeFileSync(path.join(dist, 'index.html'), output)
 } else {
   module.exports = {output, certs}

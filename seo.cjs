@@ -2,9 +2,17 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const home = 'https://quanhoang.io.vn/'
-const title = 'Hoàng Minh Quân (Quan Hoang) — AI Product Owner Portfolio'
+const title = 'Quan Hoang Portfolio — AI Product Owner'
 const description = 'I overthink. So you don’t have to. I’m Quan Hoang, and I build products that make complex problems simpler for everyday people.'
 const portrait = home + 'media/quan-about-1440.webp'
+
+function casePath(slug) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw Error('Invalid project slug')
+  return '/projects/' + slug
+}
+function caseURL(slug) {
+  return new URL(casePath(slug), home).href
+}
 
 function metadata(projects, profile, webBuild, mark) {
   const siteId = home + '#website'
@@ -34,8 +42,8 @@ function metadata(projects, profile, webBuild, mark) {
         '@type': 'ProfilePage', '@id': home + '#profile', url: home, inLanguage: 'en',
         name: title, description, isPartOf: {'@id': siteId}, mainEntity: person,
         hasPart: projects.map(p => ({
-          '@type': 'CreativeWork', name: p.name, genre: 'Product case study',
-          url: home + '#p-' + p.slug, description: p.one, author: {'@id': personId}
+          '@type': 'Article', '@id': caseURL(p.slug) + '#article', name: p.name, genre: 'Product case study',
+          url: caseURL(p.slug), description: p.one, author: {'@id': personId}
         }))
       }
     ]
@@ -48,16 +56,17 @@ function metadata(projects, profile, webBuild, mark) {
   return {home, title, description, portrait, verify, icon, json}
 }
 
-function publishDiscoveryFiles(dist) {
+function publishDiscoveryFiles(dist, projects) {
   fs.copyFileSync(path.join(__dirname, 'media', 'quan-favicon.png'), path.join(dist, 'favicon.png'))
   fs.writeFileSync(path.join(dist, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + home + 'sitemap.xml\n')
-  // Case studies open in the homepage dialog and share its canonical URL.
+  // One canonical URL per document. Dialog links remain alternate views of the homepage.
+  const urls = [home, ...projects.map(p => caseURL(p.slug))]
   fs.writeFileSync(path.join(dist, 'sitemap.xml'), [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    '  <url><loc>' + home + '</loc></url>',
+    ...urls.map(url => '  <url><loc>' + url + '</loc></url>'),
     '</urlset>', ''
   ].join('\n'))
 }
 
-module.exports = {metadata, publishDiscoveryFiles}
+module.exports = {home, casePath, caseURL, metadata, publishDiscoveryFiles}
