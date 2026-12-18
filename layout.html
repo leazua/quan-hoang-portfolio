@@ -16,13 +16,16 @@
 <meta property="og:title" content="{{title}}">
 <meta property="og:description" content="{{description}}">
 <meta property="og:url" content="{{home}}">
-<meta property="og:image" content="{{portrait}}">
-<meta property="og:image:alt" content="Quan Hoang smiling under a tree">
+<meta property="og:image" content="{{preview}}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1154">
+<meta property="og:image:height" content="1154">
+<meta property="og:image:alt" content="Quan Hoang walking down the stairs by the sea">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="{{title}}">
 <meta name="twitter:description" content="{{description}}">
-<meta name="twitter:image" content="{{portrait}}">
-<meta name="twitter:image:alt" content="Quan Hoang smiling under a tree">
+<meta name="twitter:image" content="{{preview}}">
+<meta name="twitter:image:alt" content="Quan Hoang walking down the stairs by the sea">
 <script type="application/ld+json">{{json}}</script>
 <script>
 // Refresh at the hero without changing direct links or Back/Forward navigation.
@@ -87,7 +90,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
   <div class="social"><a href="{{profile}}" rel="noopener noreferrer" target="_blank">LinkedIn {{arrow}}</a><span>Ho Chi Minh City, VN</span></div>
  </div>
  <div class="portrait"><picture><img fetchpriority="high" decoding="async" src="{{quan.jpg}}" alt="QUAN walking down a staircase beside the sea."></picture></div>
- <h1 aria-label="Quan Hoang (Hoàng Minh Quân)">
+ <h1 aria-label="{{title}}">
   <svg aria-hidden="true" viewBox="0 0 1300 314">
    <defs>
     <clipPath id="outer"><rect x="-20" y="-30" width="470" height="410"/><rect x="850" y="-30" width="470" height="410"/></clipPath><clipPath id="inner"><rect x="450" y="-30" width="400" height="410"/></clipPath>
@@ -112,17 +115,17 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
  {{mist}}
  <h2 id="statement-title"><span>I overthink.</span> <span>So you don’t have to.</span></h2>
  <dl class="metrics" aria-label="Experience, projects and certificates">
-  <div>
+  <div data-nosnippet>
    <dt><span>Year of</span> Experience</dt>
    <dd class="amount">1<span>+</span></dd>
    <dd>Across tech, SaaS and digital transformation</dd>
   </div>
-  <div>
+  <div data-nosnippet>
    <dt><span>Projects</span> Built</dt>
    <dd class="amount">{{projectCount}}<span>+</span></dd>
    <dd>AI built into every featured product</dd>
   </div>
-  <div>
+  <div data-nosnippet>
    <dt><span>Certificates</span> Earned</dt>
    <dd class="amount">{{certificateCount}}<span>+</span></dd>
    <dd>In product, data analytics and English</dd>
